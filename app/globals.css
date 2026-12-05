@@ -1,26 +1,349 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  background: #02040a;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  scroll-behavior: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  background: #02040a;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* MAIN EXPERIENCE */
+
+.universe-experience {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  isolation: isolate;
+  background: #02040a;
+}
+
+/* FIXED EARTH ENVIRONMENT */
+
+.universe-space {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.earth-canvas,
+.earth-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* SCROLL STORY */
+
+.universe-story {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.story-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 80px 9vw;
+}
+
+/* HOME */
+
+.home-section {
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.home-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.home-identity h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.8rem, 5vw, 3.8rem);
+  font-weight: 500;
+  letter-spacing: clamp(0.3rem, 1.5vw, 1.1rem);
+  text-indent: clamp(0.3rem, 1.5vw, 1.1rem);
+  text-shadow: 0 0 25px rgba(105, 168, 255, 0.5);
+  user-select: none;
+}
+
+/* LOCATION CONTENT */
+
+.location-section {
+  justify-content: flex-start;
+}
+
+.location-content {
+  width: min(100%, 950px);
+  margin: 0 auto;
+  opacity: 1;
+}
+
+.location-eyebrow {
+  display: inline-block;
+  margin-bottom: 38px;
+  color: #9bbce8;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+}
+
+.profile-layout {
+  display: flex;
+  align-items: center;
+  gap: clamp(35px, 7vw, 100px);
+}
+
+.profile-image-wrapper {
+  flex: 0 0 min(32vw, 340px);
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgba(156, 190, 255, 0.3);
+  border-radius: 3px;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.45);
+}
+
+.profile-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-details h2,
+.location-content h2 {
+  margin: 0 0 20px;
+  color: #fff;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.profile-role {
+  margin: 0 0 20px;
+  color: #a9c9ff;
+  font-size: clamp(16px, 2vw, 22px);
+  letter-spacing: 0.06em;
+}
+
+.location-description {
+  max-width: 580px;
+  color: rgba(226, 235, 249, 0.78);
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.9;
+}
+
+/* EUROPE */
+
+.europe-content {
+  max-width: 800px;
+}
+
+.europe-content .location-description {
+  max-width: 650px;
+}
+
+/* AMERICA */
+
+.america-content {
+  max-width: 850px;
+}
+
+.portfolio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 38px;
+}
+
+.portfolio-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1px solid rgba(180, 207, 255, 0.55);
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  transition:
+    background 250ms ease,
+    border-color 250ms ease,
+    transform 250ms ease;
+}
+
+.portfolio-button:hover {
+  transform: translateY(-3px);
+  border-color: #fff;
+}
+
+.portfolio-button.primary {
+  background: #eaf2ff;
+  color: #06101e;
+}
+
+.portfolio-button.secondary {
+  background: rgba(5, 13, 28, 0.55);
+  color: #fff;
+}
+
+/* LOADING */
+
+.loading-sequence {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #010207;
+}
+
+.loading-stars {
+  position: absolute;
+  inset: -50%;
+  opacity: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 75% 28%, #fff 99%, transparent),
+    radial-gradient(2px 2px at 35% 65%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 88% 76%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 56% 44%, #fff 99%, transparent),
+    radial-gradient(2px 2px at 20% 82%, #fff 99%, transparent);
+  background-size: 350px 350px;
+  animation: stars-appear 1.8s ease forwards;
+}
+
+.loading-earth {
+  position: absolute;
+  width: min(54vw, 440px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 31% 29%,
+    #71aeff,
+    #1f5ca7 18%,
+    #072553 49%,
+    #01040b 72%
+  );
+  box-shadow:
+    inset -35px -15px 65px #000,
+    0 0 45px rgba(32, 117, 255, 0.25),
+    0 0 110px rgba(18, 79, 190, 0.18);
+}
+
+.loading-earth::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  border: 1px solid rgba(104, 172, 255, 0.32);
+  border-radius: 50%;
+}
+
+.loading-label {
+  position: absolute;
+  top: calc(50% + min(30vw, 250px));
+  color: rgba(220, 234, 255, 0.76);
+  font-size: 10px;
+  letter-spacing: 0.38em;
+  text-align: center;
+}
+
+@keyframes stars-appear {
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .story-section {
+    padding: 65px 7vw;
+  }
+
+  .profile-layout {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .profile-image-wrapper {
+    flex-basis: auto;
+    width: min(65vw, 280px);
+  }
+
+  .profile-details h2,
+  .location-content h2 {
+    font-size: clamp(2.3rem, 10vw, 4rem);
+  }
+
+  .location-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+  }
+
+  .portfolio-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .loading-earth {
+    width: min(72vw, 340px);
+  }
+
+  .loading-label {
+    top: calc(50% + 38vw);
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
