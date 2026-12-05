@@ -347,3 +347,310 @@ a {
     scroll-behavior: auto;
   }
 }
+
+
+/* =========================================
+   ABOUT EXPERIENCE — CINEMATIC DESIGN
+========================================= */
+
+.about-experience {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  overflow: clip;
+  background: #02040a;
+  color: #f4f7ff;
+}
+
+.about-earth-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.about-interface {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+.about-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px 5.5%;
+  color: #fff;
+  pointer-events: none;
+}
+
+.about-header a {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.about-brand {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.about-brand span {
+  color: rgba(255, 255, 255, 0.48);
+  font-weight: 400;
+}
+
+.about-page-label,
+.about-back-link {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: rgba(235, 242, 255, 0.72);
+}
+
+.about-back-link {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  padding-bottom: 5px;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.about-back-link:hover {
+  color: #8dbaff;
+  border-color: #8dbaff;
+}
+
+.about-story {
+  position: relative;
+  width: 100%;
+}
+
+.about-section {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  align-items: center;
+  padding: 120px 12%;
+}
+
+.about-intro {
+  justify-content: center;
+  text-align: center;
+}
+
+.about-intro-content {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.about-eyebrow {
+  display: block;
+  margin-bottom: 28px;
+  color: #91baff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+}
+
+.about-intro h1,
+.about-ending h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(48px, 8vw, 112px);
+  font-weight: 500;
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+}
+
+.about-intro-content > p {
+  max-width: 480px;
+  margin: 30px auto 0;
+  color: rgba(226, 235, 250, 0.72);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.about-scroll-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-top: 75px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+
+.about-scroll-line {
+  width: 1px;
+  height: 55px;
+  background: linear-gradient(
+    to bottom,
+    rgba(126, 177, 255, 0.9),
+    transparent
+  );
+}
+
+.about-section-content {
+  width: 100%;
+  max-width: 560px;
+}
+
+.about-section-content h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.about-section-content p {
+  max-width: 460px;
+  margin-top: 25px;
+  color: rgba(226, 235, 250, 0.72);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.about-chapter-background,
+.about-chapter-skills,
+.about-chapter-personal {
+  justify-content: flex-start;
+}
+
+.about-chapter-journey,
+.about-chapter-education {
+  justify-content: flex-end;
+}
+
+.about-chapter-journey .about-section-content,
+.about-chapter-education .about-section-content {
+  text-align: right;
+}
+
+.about-chapter-journey .about-section-content p,
+.about-chapter-education .about-section-content p {
+  margin-left: auto;
+}
+
+.about-ending {
+  justify-content: center;
+  text-align: center;
+}
+
+.about-ending-content {
+  width: 100%;
+  max-width: 950px;
+}
+
+.about-ending h2 {
+  font-size: clamp(42px, 7vw, 90px);
+}
+
+.about-ending-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 45px;
+}
+
+.about-ending-links a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  border: 1px solid rgba(174, 203, 255, 0.4);
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.about-ending-links a:hover {
+  border-color: #8dbaff;
+  background: rgba(76, 135, 220, 0.15);
+}
+
+/* Mobile and tablet */
+
+@media (max-width: 768px) {
+  .about-header {
+    padding: 22px 6%;
+  }
+
+  .about-page-label {
+    display: none;
+  }
+
+  .about-section {
+    min-height: 100svh;
+    padding: 110px 8%;
+  }
+
+  .about-intro h1 {
+    font-size: clamp(43px, 12vw, 76px);
+  }
+
+  .about-section-content h2 {
+    font-size: clamp(40px, 10vw, 64px);
+  }
+
+  .about-section-content p {
+    font-size: 14px;
+  }
+
+  .about-chapter-journey,
+  .about-chapter-education {
+    justify-content: flex-start;
+  }
+
+  .about-chapter-journey .about-section-content,
+  .about-chapter-education .about-section-content {
+    text-align: left;
+  }
+
+  .about-chapter-journey .about-section-content p,
+  .about-chapter-education .about-section-content p {
+    margin-left: 0;
+  }
+
+  .about-ending h2 {
+    font-size: clamp(40px, 10vw, 66px);
+  }
+}
+
+@media (max-width: 420px) {
+  .about-brand {
+    font-size: 11px;
+  }
+
+  .about-back-link {
+    font-size: 9px;
+  }
+
+  .about-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+  }
+
+  .about-intro-content > p {
+    font-size: 13px;
+  }
+
+  .about-ending-links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
