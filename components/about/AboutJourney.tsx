@@ -3,67 +3,118 @@
 
 import Link from "next/link";
 
-const chapters = [
+const destinations = [
   {
+    id: "sun-identity",
     number: "01",
-    label: "THE PERSON",
-    title: "Beyond the code.",
+    category: "THE SUN",
+    label: "MY IDENTITY",
+    title: "The person behind the code.",
     description:
-      "Every project begins with a person, a perspective and a reason to create. This is where my story begins.",
-    className: "about-chapter-background",
+      "I am Abubakar, a Full Stack Developer focused on building software and turning ideas into practical digital experiences.",
+    position: "left",
   },
   {
+    id: "sun-expertise",
     number: "02",
-    label: "THE JOURNEY",
-    title: "An evolving journey.",
+    category: "THE SUN",
+    label: "SKILLS & EXPERTISE",
+    title: "Engineering through code.",
     description:
-      "The experiences, decisions and lessons that shape the way I approach technology and software engineering.",
-    className: "about-chapter-journey",
+      "A closer look at my technical skills, software engineering knowledge and the technologies I use to build applications.",
+    position: "right",
   },
   {
+    id: "career-2024",
     number: "03",
-    label: "THE EXPERTISE",
-    title: "Turning ideas into software.",
+    category: "CAREER STAR 01",
+    label: "2024 — THE BEGINNING",
+    title: "Where the journey started.",
     description:
-      "A closer look at the technologies, engineering practices and skills behind my work.",
-    className: "about-chapter-skills",
+      "Started learning frontend development and began building my foundation in web development.",
+    position: "left",
   },
   {
+    id: "career-2025",
     number: "04",
-    label: "THE EDUCATION",
-    title: "Learning never stops.",
+    category: "CAREER STAR 02",
+    label: "2025 — FIRST INTERNSHIP",
+    title: "Learning through experience.",
     description:
-      "The educational background and continuous learning that contribute to my professional development.",
-    className: "about-chapter-education",
+      "Started my first frontend development internship and gained practical industry experience.",
+    position: "right",
   },
   {
+    id: "career-2026-internship",
     number: "05",
-    label: "BEYOND WORK",
-    title: "What drives me forward.",
+    category: "CAREER STAR 03",
+    label: "EARLY 2026 — REVOLIX TECH",
+    title: "A new professional chapter.",
     description:
-      "The interests, values and ambitions that influence my perspective beyond the screen.",
-    className: "about-chapter-personal",
+      "Joined Revolix Tech as a Full Stack Developer intern.",
+    position: "left",
   },
-];
+  {
+    id: "career-2026-job",
+    number: "06",
+    category: "CAREER STAR 04",
+    label: "AFTER THREE MONTHS",
+    title: "From internship to employment.",
+    description:
+      "After three months, progressed from internship to a job at Revolix Tech.",
+    position: "right",
+  },
+  {
+    id: "career-present",
+    number: "07",
+    category: "CAREER STAR 05",
+    label: "PRESENT — THE JOURNEY CONTINUES",
+    title: "Still moving forward.",
+    description:
+      "Currently working at Revolix Tech, continuing to learn, build and grow as a developer.",
+    position: "left",
+  },
+  {
+    id: "moon-education",
+    number: "08",
+    category: "THE MOON — LOCATION 01",
+    label: "EDUCATION",
+    title: "The foundation of learning.",
+    description:
+      "My academic background includes commerce and accounting, alongside continuous technical learning.",
+    position: "right",
+  },
+  {
+    id: "moon-personal",
+    number: "09",
+    category: "THE MOON — LOCATION 02",
+    label: "BEYOND WORK",
+    title: "The person beyond technology.",
+    description:
+      "There is more to my story than code. This space is reserved for the interests, values and ambitions that shape my life.",
+    position: "left",
+  },
+] as const;
 
 export default function AboutJourney() {
   return (
     <div className="about-story" id="about-story">
-      <section className="about-intro about-section">
+      <section className="about-section about-intro">
         <div className="about-intro-content">
           <span className="about-eyebrow">
-            A PERSONAL JOURNEY
+            A JOURNEY THROUGH MY UNIVERSE
           </span>
 
           <h1>
-            THE STORY
+            BEYOND
             <br />
-            BEHIND THE WORK
+            THE HORIZON.
           </h1>
 
           <p>
-            A closer look at the person, the journey and the ideas
-            behind the work.
+            Every destination represents a chapter of my life.
+            Explore my identity, expertise, professional journey
+            and the person beyond the work.
           </p>
 
           <div className="about-scroll-indicator">
@@ -73,19 +124,24 @@ export default function AboutJourney() {
         </div>
       </section>
 
-      {chapters.map((chapter) => (
+      {destinations.map((destination) => (
         <section
-          key={chapter.number}
-          className={`about-section ${chapter.className}`}
+          key={destination.id}
+          id={destination.id}
+          className={`about-section about-destination about-destination-${destination.position}`}
         >
           <div className="about-section-content">
             <span className="about-eyebrow">
-              {chapter.number} — {chapter.label}
+              {destination.number} / {destination.category}
             </span>
 
-            <h2>{chapter.title}</h2>
+            <span className="about-destination-label">
+              {destination.label}
+            </span>
 
-            <p>{chapter.description}</p>
+            <h2>{destination.title}</h2>
+
+            <p>{destination.description}</p>
           </div>
         </section>
       ))}
@@ -97,14 +153,14 @@ export default function AboutJourney() {
           </span>
 
           <h2>
-            LET&apos;S BUILD
+            THE UNIVERSE
             <br />
-            SOMETHING MEANINGFUL.
+            HAS NO LIMITS.
           </h2>
 
           <div className="about-ending-links">
             <Link href="/#work">EXPLORE MY WORK</Link>
-            <Link href="/">RETURN HOME</Link>
+            <Link href="/">RETURN TO EARTH</Link>
           </div>
         </div>
       </section>

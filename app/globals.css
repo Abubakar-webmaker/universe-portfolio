@@ -362,10 +362,10 @@ a {
   color: #f4f7ff;
 }
 
-.about-earth-canvas {
+.about-solar-canvas {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   width: 100%;
   height: 100vh;
   pointer-events: none;
@@ -652,5 +652,157 @@ a {
   .about-ending-links {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+
+/* =========================================
+   SOLAR SYSTEM JOURNEY — DESTINATIONS
+========================================= */
+
+.about-experience {
+  min-height: 100vh;
+  background: #02030a;
+  color: #f4f7ff;
+}
+
+.about-solar-canvas,
+.about-solar-canvas canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.about-interface {
+  position: relative;
+  z-index: 1;
+}
+
+.about-story {
+  position: relative;
+  width: 100%;
+}
+
+.about-section {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.about-destination {
+  display: flex;
+  align-items: center;
+  padding: 100px 10vw;
+}
+
+.about-destination-left {
+  justify-content: flex-start;
+}
+
+.about-destination-right {
+  justify-content: flex-end;
+}
+
+.about-section-content {
+  width: min(100%, 540px);
+  padding: 30px;
+  border-left: 1px solid rgba(255, 190, 110, 0.4);
+  background: linear-gradient(
+    90deg,
+    rgba(4, 7, 15, 0.78),
+    rgba(4, 7, 15, 0.08)
+  );
+  backdrop-filter: blur(5px);
+}
+
+.about-destination-right .about-section-content {
+  border-left: 0;
+  border-right: 1px solid rgba(255, 190, 110, 0.4);
+  text-align: right;
+  background: linear-gradient(
+    270deg,
+    rgba(4, 7, 15, 0.78),
+    rgba(4, 7, 15, 0.08)
+  );
+}
+
+.about-destination-label {
+  display: block;
+  margin-bottom: 20px;
+  color: #ffc47c;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+}
+
+.about-destination .about-eyebrow {
+  color: #a9c9ff;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.about-destination h2 {
+  font-size: clamp(36px, 5vw, 68px);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.about-destination p {
+  color: rgba(235, 240, 250, 0.76);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.about-intro,
+.about-ending {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 8%;
+}
+
+.about-intro-content,
+.about-ending-content {
+  max-width: 900px;
+}
+
+.about-intro h1,
+.about-ending h2 {
+  font-size: clamp(48px, 8vw, 108px);
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+
+.about-intro-content > p {
+  max-width: 520px;
+  margin: 25px auto;
+  color: rgba(235, 240, 250, 0.72);
+  line-height: 1.9;
+}
+
+@media (max-width: 768px) {
+  .about-destination {
+    justify-content: flex-start;
+    padding: 90px 6%;
+  }
+
+  .about-section-content,
+  .about-destination-right .about-section-content {
+    padding: 22px;
+    text-align: left;
+    border-left: 1px solid rgba(255, 190, 110, 0.4);
+    border-right: 0;
+    background: rgba(4, 7, 15, 0.58);
+  }
+
+  .about-destination h2 {
+    font-size: clamp(34px, 9vw, 54px);
+  }
+
+  .about-destination p {
+    font-size: 14px;
   }
 }

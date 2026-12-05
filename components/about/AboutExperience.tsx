@@ -2,13 +2,13 @@
 "use client";
 
 import Link from "next/link";
-import AboutEarthScene from "./AboutEarthScene";
+import SolarSystemScene from "./SolarSystemScene";
 import AboutJourney from "./AboutJourney";
 
 export default function AboutExperience() {
   return (
     <main className="about-experience">
-      <AboutEarthScene />
+      <SolarSystemScene />
 
       <div className="about-interface">
         <header className="about-header">
@@ -18,7 +18,7 @@ export default function AboutExperience() {
           </Link>
 
           <div className="about-page-label">
-            ABOUT THE PERSON
+            A JOURNEY THROUGH THE UNIVERSE
           </div>
 
           <Link href="/" className="about-back-link">
