@@ -1,0 +1,49 @@
+
+/* =========================================
+   SHARED COSMIC ENVIRONMENT
+   Used across the entire website
+========================================= */
+
+.global-cosmic-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+  background: #020308;
+}
+
+.global-cosmic-background canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Disable the previous CSS-generated stars. */
+
+.global-cosmic-background::before,
+.global-cosmic-background::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Keep the website above the shared background. */
+
+.site-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 100%;
+}
+
+/* Scene containers must not cover the shared background. */
+
+.universe-experience,
+.about-experience {
+  background: transparent !important;
+}
