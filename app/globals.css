@@ -40,8 +40,9 @@ a {
   width: 100%;
   min-height: 100%;
   isolation: isolate;
-  background: #02040a;
+  background: transparent;
 }
+
 
 /* FIXED EARTH ENVIRONMENT */
 
@@ -358,7 +359,7 @@ a {
   min-height: 100vh;
   isolation: isolate;
   overflow: clip;
-  background: #02040a;
+  background: transparent;
   color: #f4f7ff;
 }
 
@@ -804,5 +805,400 @@ a {
 
   .about-destination p {
     font-size: 14px;
+  }
+}
+
+
+/* =========================================
+   GLOBAL COSMIC BACKGROUND
+   Shared across every page
+========================================= */
+
+.global-cosmic-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #020308;
+}
+
+.global-cosmic-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #020308;
+}
+
+.global-cosmic-background canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.site-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 100%;
+}
+
+.global-cosmic-background::before {
+  opacity: 0.85;
+  background-image:
+    radial-gradient(1px 1px at 5% 12%, #dce8ff 99%, transparent),
+    radial-gradient(1px 1px at 12% 72%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 19% 28%, #9fc8ff 99%, transparent),
+    radial-gradient(1px 1px at 27% 86%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 34% 17%, #dce8ff 99%, transparent),
+    radial-gradient(1px 1px at 42% 58%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 49% 9%, #a9caff 99%, transparent),
+    radial-gradient(1px 1px at 57% 81%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 64% 35%, #dce8ff 99%, transparent),
+    radial-gradient(1px 1px at 72% 68%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 81% 14%, #a9caff 99%, transparent),
+    radial-gradient(1px 1px at 89% 46%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 96% 83%, #dce8ff 99%, transparent),
+    radial-gradient(1px 1px at 8% 45%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 23% 54%, #a9caff 99%, transparent),
+    radial-gradient(1px 1px at 38% 39%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 53% 27%, #dce8ff 99%, transparent),
+    radial-gradient(1px 1px at 68% 91%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 77% 51%, #a9caff 99%, transparent),
+    radial-gradient(1px 1px at 93% 24%, #ffffff 99%, transparent);
+}
+
+.global-cosmic-background::after {
+  opacity: 0.45;
+  background-image:
+    radial-gradient(1px 1px at 3% 34%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 16% 91%, #a9caff 99%, transparent),
+    radial-gradient(1px 1px at 31% 7%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 45% 76%, #dce8ff 99%, transparent),
+    radial-gradient(1px 1px at 61% 15%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 74% 39%, #a9caff 99%, transparent),
+    radial-gradient(1px 1px at 86% 95%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 98% 61%, #dce8ff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 28% 42%, #ffffff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 70% 8%, #b8d5ff 99%, transparent);
+  animation: cosmic-twinkle 7s ease-in-out infinite;
+}
+
+.site-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 100%;
+}
+
+@keyframes cosmic-twinkle {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
+
+/* =========================================
+   CAREER STAR CONNECTION ANIMATIONS
+========================================= */
+
+.about-connector-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: visible;
+  pointer-events: none;
+}
+
+
+/* =========================================
+   CONNECTED CAREER JOURNEY
+========================================= */
+
+.about-connector-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.career-chain-path {
+  fill: none;
+  stroke: url(#career-connection-gradient);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  filter: url(#career-connection-glow);
+  vector-effect: non-scaling-stroke;
+}
+
+.career-chain-particle {
+  fill: #fff8e8;
+  opacity: 0;
+  filter:
+    drop-shadow(0 0 4px #fff)
+    drop-shadow(0 0 10px #ffc47c);
+}
+
+.about-destination {
+  position: relative;
+  z-index: 3;
+}
+
+.about-destination .about-section-content {
+  position: relative;
+  z-index: 4;
+  will-change: opacity, transform, filter;
+}
+
+/* Do not permanently hide career cards with CSS.
+   GSAP owns their visibility. */
+
+.about-destination[id^="career-"] .about-section-content {
+  visibility: visible;
+}
+
+@media (max-width: 768px) {
+  .career-chain-path {
+    stroke-width: 1.25;
+  }
+
+  .career-chain-particle {
+    filter: drop-shadow(0 0 6px #fff);
+  }
+}
+
+
+/* Keep the connection behind the information panel. */
+
+.about-destination {
+  position: relative;
+  z-index: 2;
+}
+
+.about-destination .about-section-content {
+  position: relative;
+  z-index: 3;
+}
+
+/* Career content is revealed by the synchronized GSAP timeline. */
+
+.about-destination[id^="career-"] .about-section-content {
+  will-change: opacity, visibility, transform, filter;
+}
+
+/* Slightly finer connector on small screens. */
+
+@media (max-width: 768px) {
+  .career-connector-path {
+    stroke-width: 1.2;
+  }
+
+  .career-connector-particle {
+    filter: drop-shadow(0 0 6px #fff);
+  }
+}
+
+
+/* =========================================
+   CAREER CONNECTION — DIRECT LIGHT ROUTE
+========================================= */
+
+.about-connector-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.career-chain-path {
+  fill: none;
+  stroke: #e8c990;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  filter:
+    drop-shadow(0 0 3px rgba(255, 225, 175, 0.7))
+    drop-shadow(0 0 8px rgba(224, 176, 111, 0.35));
+  vector-effect: non-scaling-stroke;
+}
+
+.career-chain-particle {
+  fill: #fff9e9;
+  opacity: 0;
+  filter:
+    drop-shadow(0 0 4px #fff)
+    drop-shadow(0 0 9px #e8c990);
+}
+
+.about-destination {
+  position: relative;
+  z-index: 3;
+}
+
+.about-destination .about-section-content {
+  position: relative;
+  z-index: 4;
+}
+
+/* Content is never permanently hidden by CSS. */
+
+.about-destination[id^="career-"] .about-section-content,
+.about-destination[id^="career-"] .about-section-content * {
+  visibility: visible;
+}
+
+@media (max-width: 768px) {
+  .career-chain-path {
+    stroke-width: 1.2;
+  }
+}
+ 
+
+/* =========================================
+   CAREER CONTENT — FLOATING TEXT DESIGN
+========================================= */
+
+.about-destination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  padding: 0;
+}
+
+/* Remove all card styling */
+.about-destination .about-section-content {
+  position: relative;
+  width: clamp(280px, 31vw, 420px);
+  max-width: 420px;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+
+  transition: none;
+}
+
+/* Keep text close to its corresponding star */
+.about-destination-left {
+  justify-content: center;
+}
+
+.about-destination-left .about-section-content {
+  left: clamp(-300px, -20vw, -150px);
+  text-align: right;
+  border: none;
+  background: transparent;
+}
+
+.about-destination-right {
+  justify-content: center;
+}
+
+.about-destination-right .about-section-content {
+  left: clamp(150px, 20vw, 300px);
+  text-align: left;
+  border: none;
+  background: transparent;
+}
+
+/* Refined typography without a surrounding panel */
+.about-destination .about-eyebrow {
+  margin-bottom: 20px;
+  color: #a9c9ff;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+}
+
+.about-destination-label {
+  display: block;
+  margin-bottom: 16px;
+  color: #ffc47c;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+}
+
+.about-destination h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+.about-destination p {
+  max-width: 390px;
+  margin-top: 18px;
+  color: rgba(226, 235, 250, 0.78);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.about-destination-right p {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.about-destination-left p {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* Mobile positioning: keep text close beneath the star */
+@media (max-width: 768px) {
+  .about-destination {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 58svh 7vw 40px;
+  }
+
+  .about-destination-left .about-section-content,
+  .about-destination-right .about-section-content {
+    left: 0;
+    width: min(86vw, 380px);
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .about-destination h2 {
+    font-size: clamp(28px, 7vw, 40px);
+  }
+
+  .about-destination p {
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 13px;
   }
 }
