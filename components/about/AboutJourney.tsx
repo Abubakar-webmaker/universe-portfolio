@@ -3,6 +3,14 @@
 
 import Link from "next/link";
 
+const careerStarIds = [
+  "career-2024",
+  "career-2025",
+  "career-2026-internship",
+  "career-2026-job",
+  "career-present",
+] as const;
+
 const destinations = [
   {
     id: "sun-identity",
@@ -91,39 +99,120 @@ const destinations = [
     label: "BEYOND WORK",
     title: "The person beyond technology.",
     description:
-      "There is more to my story than code. This space is reserved for the interests, values and ambitions that shape my life.",
+      "There is more to my story than code. This space is reserved for the interests and values that shape my life.",
     position: "left",
+  },
+  {
+    id: "moon-ambitions",
+    number: "10",
+    category: "THE MOON — LOCATION 03",
+    label: "GOALS & AMBITIONS",
+    title: "The next chapter.",
+    description:
+      "A look at the goals, ambitions and direction that will shape the next chapter of my journey.",
+    position: "right",
   },
 ] as const;
 
 export default function AboutJourney() {
   return (
     <div className="about-story" id="about-story">
-      <section className="about-section about-intro">
-        <div className="about-intro-content">
-          <span className="about-eyebrow">
-            A JOURNEY THROUGH MY UNIVERSE
-          </span>
+      {/* Opening: Sun only */}
+      <section
+        className="about-section about-sun-opening"
+        aria-label="Solar journey opening"
+      />
 
-          <h1>
-            BEYOND
-            <br />
-            THE HORIZON.
-          </h1>
+      {/* Connected career journey */}
+      <svg
+        className="about-connector-layer"
+        aria-hidden="true"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient
+            id="career-connection-gradient"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="0%"
+          >
+            <stop
+              offset="0%"
+              stopColor="#ffc47c"
+              stopOpacity="0.35"
+            />
 
-          <p>
-            Every destination represents a chapter of my life.
-            Explore my identity, expertise, professional journey
-            and the person beyond the work.
-          </p>
+            <stop
+              offset="50%"
+              stopColor="#fff4dc"
+              stopOpacity="1"
+            />
 
-          <div className="about-scroll-indicator">
-            <span>SCROLL TO EXPLORE</span>
-            <span className="about-scroll-line" />
-          </div>
-        </div>
-      </section>
+            <stop
+              offset="100%"
+              stopColor="#a9c9ff"
+              stopOpacity="0.78"
+            />
+          </linearGradient>
 
+          <filter
+            id="career-connection-glow"
+            x="-60%"
+            y="-60%"
+            width="220%"
+            height="220%"
+          >
+            <feGaussianBlur
+              stdDeviation="2.6"
+              result="glow"
+            />
+
+            <feMerge>
+              <feMergeNode in="glow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {careerStarIds.map((starId, index) => (
+          <g key={starId}>
+            <path
+              id={`career-incoming-${starId}`}
+              className="career-chain-path"
+              pathLength="100"
+            />
+
+            <circle
+              id={`career-incoming-particle-${starId}`}
+              className="career-chain-particle"
+              r="3"
+              cx="0"
+              cy="0"
+            />
+
+            {index < careerStarIds.length - 1 && (
+              <>
+                <path
+                  id={`career-outgoing-${starId}`}
+                  className="career-chain-path"
+                  pathLength="100"
+                />
+
+                <circle
+                  id={`career-outgoing-particle-${starId}`}
+                  className="career-chain-particle"
+                  r="3"
+                  cx="0"
+                  cy="0"
+                />
+              </>
+            )}
+          </g>
+        ))}
+      </svg>
+
+      {/* All story destinations */}
       {destinations.map((destination) => (
         <section
           key={destination.id}
@@ -146,6 +235,7 @@ export default function AboutJourney() {
         </section>
       ))}
 
+      {/* Final destination */}
       <section className="about-ending about-section">
         <div className="about-ending-content">
           <span className="about-eyebrow">
