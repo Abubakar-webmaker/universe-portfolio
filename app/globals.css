@@ -1202,3 +1202,328 @@ a {
     font-size: 13px;
   }
 }
+
+
+/* =========================================
+   ENGINEERING VESSEL — EXTERIOR EXPERIENCE
+========================================= */
+
+.skills-experience {
+  position: relative;
+  width: 100%;
+  min-height: 300svh;
+  overflow-x: clip;
+  isolation: isolate;
+  background: transparent;
+}
+
+.vessel-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.vessel-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vessel-story {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.vessel-scroll-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 100svh;
+  pointer-events: none;
+}
+
+.vessel-opening,
+.vessel-approach,
+.vessel-docking {
+  background: transparent;
+}
+
+/* Responsive rendering */
+
+@media (max-width: 768px) {
+  .vessel-canvas {
+    height: 100svh;
+  }
+}
+
+
+
+/* =========================================
+   ENGINEERING VESSEL — INTERIOR JOURNEY
+========================================= */
+
+.skills-experience {
+  position: relative;
+  width: 100%;
+  min-height: 900svh;
+  overflow-x: clip;
+  isolation: isolate;
+  background: transparent;
+}
+
+.vessel-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.vessel-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.vessel-story {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.vessel-scroll-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 100svh;
+  padding: 0 8vw;
+  pointer-events: none;
+}
+
+.vessel-opening,
+.vessel-approach,
+.vessel-docking {
+  background: transparent;
+}
+
+/* =========================================
+   DEPARTMENT HUD PANELS
+========================================= */
+
+.vessel-department-section {
+  justify-content: flex-start;
+}
+
+.vessel-department-section.side-left {
+  justify-content: flex-start;
+}
+
+.vessel-department-section.side-right {
+  justify-content: flex-end;
+}
+
+.vessel-skill-showcase {
+  position: relative;
+  width: min(460px, 43vw);
+  padding: 32px 34px;
+  border: 1px solid
+    color-mix(in srgb, var(--department-accent) 38%, transparent);
+  border-left: 2px solid var(--department-accent);
+  background: linear-gradient(
+    135deg,
+    rgba(7, 16, 29, 0.86),
+    rgba(7, 16, 29, 0.48)
+  );
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 0 45px rgba(0, 0, 0, 0.25),
+    inset 0 0 35px
+      color-mix(in srgb, var(--department-accent) 5%, transparent);
+}
+
+.vessel-skill-right {
+  border-left: 1px solid
+    color-mix(in srgb, var(--department-accent) 38%, transparent);
+  border-right: 2px solid var(--department-accent);
+}
+
+.vessel-skill-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 32px;
+  color: rgba(220, 235, 255, 0.62);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+
+.vessel-online-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #9be8d0;
+}
+
+.vessel-online-indicator i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #83e4bf;
+  box-shadow: 0 0 10px #83e4bf;
+}
+
+.vessel-skill-category {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--department-accent);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+}
+
+.vessel-skill-showcase h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.vessel-skill-showcase h2 {
+  margin: 15px 0 0;
+  color: rgba(225, 237, 251, 0.92);
+  font-size: clamp(17px, 1.7vw, 21px);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.vessel-skill-description {
+  margin: 17px 0 0;
+  color: rgba(221, 231, 244, 0.68);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.vessel-skill-divider {
+  height: 1px;
+  margin: 25px 0;
+  background: linear-gradient(
+    90deg,
+    var(--department-accent),
+    transparent
+  );
+  opacity: 0.55;
+}
+
+.vessel-skill-label,
+.vessel-skill-proof > span,
+.vessel-learning > span {
+  display: block;
+  margin-bottom: 13px;
+  color: var(--department-accent);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.vessel-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vessel-skill-tags span,
+.vessel-learning div span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 29px;
+  padding: 0 11px;
+  border: 1px solid
+    color-mix(in srgb, var(--department-accent) 32%, transparent);
+  background: rgba(14, 29, 45, 0.5);
+  color: rgba(238, 245, 255, 0.9);
+  font-size: 10px;
+  letter-spacing: 0.025em;
+}
+
+.vessel-skill-proof {
+  margin-top: 26px;
+  padding-left: 13px;
+  border-left: 1px solid
+    color-mix(in srgb, var(--department-accent) 55%, transparent);
+}
+
+.vessel-skill-proof p {
+  margin: 0;
+  color: rgba(220, 232, 246, 0.72);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.vessel-learning {
+  margin-top: 22px;
+}
+
+.vessel-learning div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vessel-learning div span {
+  border-color: rgba(255, 196, 124, 0.35);
+  color: #ffd59c;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .vessel-scroll-section {
+    align-items: flex-end;
+    justify-content: center !important;
+    padding: 0 6vw 7svh;
+  }
+
+  .vessel-skill-showcase {
+    width: 100%;
+    max-width: 480px;
+    padding: 23px;
+    border-left: 1px solid var(--department-accent);
+    border-right: 1px solid var(--department-accent);
+  }
+
+  .vessel-skill-status {
+    margin-bottom: 22px;
+    font-size: 8px;
+  }
+
+  .vessel-skill-showcase h1 {
+    font-size: clamp(27px, 8vw, 36px);
+  }
+
+  .vessel-skill-showcase h2 {
+    font-size: 17px;
+  }
+
+  .vessel-skill-description {
+    font-size: 12px;
+  }
+
+  .vessel-skill-tags {
+    gap: 7px;
+  }
+}
