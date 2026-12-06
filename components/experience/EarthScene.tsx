@@ -2,7 +2,6 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { Stars } from "@react-three/drei";
 import { Suspense } from "react";
 import Earth from "./Earth";
 import CameraJourney from "./CameraJourney";
@@ -10,18 +9,6 @@ import CameraJourney from "./CameraJourney";
 function SpaceEnvironment() {
   return (
     <>
-      <color attach="background" args={["#02040a"]} />
-
-      <Stars
-        radius={100}
-        depth={70}
-        count={7000}
-        factor={4}
-        saturation={0}
-        fade
-        speed={0.2}
-      />
-
       <ambientLight intensity={0.22} />
 
       <directionalLight
@@ -54,7 +41,7 @@ export default function EarthScene() {
         dpr={[1, 1.75]}
         gl={{
           antialias: true,
-          alpha: false,
+          alpha: true,
           powerPreference: "high-performance",
         }}
       >
