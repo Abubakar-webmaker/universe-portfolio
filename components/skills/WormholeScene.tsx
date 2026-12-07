@@ -2,6 +2,11 @@
 "use client";
 
 import {
+  skillDepartments,
+  type SkillDepartment,
+} from "./SkillShowcase";
+
+import {
   Canvas,
   useFrame,
   useThree,
@@ -861,6 +866,186 @@ function createExitParticleGeometry() {
 /* =========================================
    LIGHTING
 ========================================= */
+/* =========================================
+   INTERACTIVE DEPARTMENT STATIONS
+========================================= */
+
+type DepartmentStationsProps = {
+  onSelectDepartment: (id: string) => void;
+  activeDepartmentId: SkillDepartment["id"] | null;
+};
+
+function DepartmentStation({
+  department,
+  index,
+  onSelect,
+  active,
+}: {
+  department: SkillDepartment;
+  index: number;
+  onSelect: (id: string) => void;
+  active: boolean;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+
+  const color = useMemo(
+    () => new THREE.Color(department.color),
+    [department.color],
+  );
+
+  useFrame((state, delta) => {
+    const time = state.clock.elapsedTime;
+
+    if (groupRef.current) {
+      const targetScale = active ? 1.22 : 1;
+
+      const nextScale = THREE.MathUtils.damp(
+        groupRef.current.scale.x,
+        targetScale,
+        7,
+        delta,
+      );
+
+      groupRef.current.scale.setScalar(nextScale);
+    }
+
+    if (ringRef.current) {
+      ringRef.current.rotation.z += delta * (
+        active ? 0.42 : 0.2
+      );
+    }
+
+    if (coreRef.current) {
+      const pulse = 1 + Math.sin(time * 2.2 + index) * 0.09;
+
+      coreRef.current.scale.setScalar(
+        pulse * (active ? 1.18 : 1),
+      );
+    }
+  });
+
+  const x = department.side === "left" ? -0.88 : 0.88;
+  const y = index % 2 === 0 ? 0.38 : -0.38;
+
+  return (
+    <group
+      ref={groupRef}
+      position={[x, y, department.z]}
+    >
+      {/* Outer department ring */}
+      <mesh
+        ref={ringRef}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(department.id);
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = "auto";
+        }}
+      >
+        <torusGeometry args={[0.43, 0.025, 12, 64]} />
+
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
+          emissiveIntensity={active ? 3.2 : 1.35}
+          metalness={0.35}
+          roughness={0.25}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Central interactive core */}
+      <mesh
+        ref={coreRef}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect(department.id);
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = "auto";
+        }}
+      >
+        <sphereGeometry args={[0.13, 24, 24]} />
+
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive={color}
+          emissiveIntensity={active ? 4 : 2}
+          metalness={0.2}
+          roughness={0.15}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Atmospheric glow */}
+      <mesh>
+        <sphereGeometry args={[0.28, 24, 24]} />
+
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={active ? 0.16 : 0.075}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Small orbital markers */}
+      {[0, 1, 2].map((marker) => {
+        const angle = (marker / 3) * Math.PI * 2;
+
+        return (
+          <mesh
+            key={marker}
+            position={[
+              Math.cos(angle) * 0.57,
+              Math.sin(angle) * 0.57,
+              0,
+            ]}
+          >
+            <sphereGeometry args={[0.035, 12, 12]} />
+
+            <meshBasicMaterial
+              color={color}
+              transparent
+              opacity={active ? 1 : 0.65}
+              toneMapped={false}
+            />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+function DepartmentStations({
+  onSelectDepartment,
+  activeDepartmentId,
+}: DepartmentStationsProps) {
+  return (
+    <group>
+      {skillDepartments.map((department, index) => (
+        <DepartmentStation
+          key={department.id}
+          department={department}
+          index={index}
+          onSelect={onSelectDepartment}
+          active={activeDepartmentId === department.id}
+        />
+      ))}
+    </group>
+  );
+}
 
 function WormholeLighting() {
   return (
@@ -994,12 +1179,26 @@ function WormholeCameraJourney() {
    COMPLETE WORMHOLE WORLD
 ========================================= */
 
-function WormholeWorld() {
+type WormholeWorldProps = {
+  onSelectDepartment: (id: string) => void;
+  activeDepartmentId: SkillDepartment["id"] | null;
+};
+
+function WormholeWorld({
+  onSelectDepartment,
+  activeDepartmentId,
+}: WormholeWorldProps) {
   return (
     <>
       <WormholeThroat />
       <WormholeDestination />
       <WormholeParticles />
+
+      <DepartmentStations
+        onSelectDepartment={onSelectDepartment}
+        activeDepartmentId={activeDepartmentId}
+      />
+
       <WormholeLighting />
       <WormholeCameraJourney />
     </>
@@ -1010,7 +1209,15 @@ function WormholeWorld() {
    CANVAS
 ========================================= */
 
-export default function WormholeScene() {
+type WormholeSceneProps = {
+  onSelectDepartment: (id: string) => void;
+  activeDepartmentId: SkillDepartment["id"] | null;
+};
+
+export default function WormholeScene({
+  onSelectDepartment,
+  activeDepartmentId,
+}: WormholeSceneProps) {
   return (
     <div className="wormhole-canvas">
       <Canvas
@@ -1031,7 +1238,10 @@ export default function WormholeScene() {
         }}
       >
         <Suspense fallback={null}>
-          <WormholeWorld />
+          <WormholeWorld
+            onSelectDepartment={onSelectDepartment}
+            activeDepartmentId={activeDepartmentId}
+          />
         </Suspense>
       </Canvas>
     </div>
