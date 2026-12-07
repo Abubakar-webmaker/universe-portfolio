@@ -1,0 +1,880 @@
+"use client";
+
+import {
+  Canvas,
+  useFrame,
+  useThree,
+} from "@react-three/fiber";
+
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
+
+import * as THREE from "three";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const THROAT_LENGTH = 41;
+const ENTRANCE_Z = -0.65;
+const EXIT_Z = ENTRANCE_Z - THROAT_LENGTH;
+
+/* =========================================
+   NON-LINEAR DEPTH DISTRIBUTION
+========================================= */
+
+function warpedDepth(t: number) {
+  const centered = 2 * t - 1;
+  const sign = centered < 0 ? -1 : 1;
+
+  return (
+    0.5 +
+    0.5 *
+      sign *
+      Math.pow(Math.abs(centered), 2.1)
+  );
+}
+
+function throatRadius(t: number) {
+  return (
+    1.38 +
+    2.15 * Math.pow(Math.abs(2 * t - 1), 1.45)
+  );
+}
+
+function cameraProgress(cameraZ: number) {
+  return THREE.MathUtils.clamp(
+    (12 - cameraZ) / (12 - (EXIT_Z + 4)),
+    0,
+    1
+  );
+}
+
+/* =========================================
+   CONTINUOUS 3D WORMHOLE THROAT
+========================================= */
+
+function createThroatGeometry() {
+  const radialSegments = 256;
+  const axialSegments = 300;
+
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let j = 0; j <= axialSegments; j++) {
+    const t = j / axialSegments;
+
+    const depth = warpedDepth(t);
+    const radius = throatRadius(t);
+    const z = ENTRANCE_Z - depth * THROAT_LENGTH;
+
+    for (let i = 0; i <= radialSegments; i++) {
+      const u = i / radialSegments;
+      const angle = u * Math.PI * 2;
+
+      const variation =
+        Math.sin(angle * 4 + t * 7) * 0.012 +
+        Math.sin(angle * 9 - t * 13) * 0.008;
+
+      const r = radius + variation;
+
+      positions.push(
+        Math.cos(angle) * r,
+        Math.sin(angle) * r,
+        z
+      );
+
+      uvs.push(u, t);
+    }
+  }
+
+  for (let j = 0; j < axialSegments; j++) {
+    for (let i = 0; i < radialSegments; i++) {
+      const a = j * (radialSegments + 1) + i;
+      const b = a + radialSegments + 1;
+
+      indices.push(
+        a,
+        b,
+        a + 1,
+        a + 1,
+        b,
+        b + 1
+      );
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3)
+  );
+
+  geometry.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(uvs, 2)
+  );
+
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+
+  return geometry;
+}
+
+/* =========================================
+   PERSPECTIVE-AWARE SPACETIME GRID
+========================================= */
+
+const throatVertexShader = `
+uniform float uTime;
+uniform float uTravel;
+uniform float uSpeed;
+
+varying vec2 vUv;
+varying float vViewDistance;
+varying vec3 vNormalView;
+varying vec3 vViewPosition;
+
+void main() {
+  vUv = uv;
+
+  vec3 p = position;
+
+  float angle = uv.x * 6.2831853;
+  float depth = uv.y;
+
+  float flowTime = uTime * (
+    0.2 + uSpeed * 3.0
+  );
+
+  float waveA = sin(
+    angle * 5.0 +
+    depth * 11.0 -
+    flowTime -
+    uTravel * 3.0
+  ) * 0.014;
+
+  float waveB = sin(
+    angle * 9.0 -
+    depth * 16.0 +
+    flowTime * 0.55
+  ) * 0.007;
+
+  vec2 radial = normalize(position.xy);
+
+  p.xy += radial * (waveA + waveB);
+
+  p.z += sin(
+    angle * 4.0 +
+    depth * 12.0 -
+    flowTime
+  ) * 0.015;
+
+  vec4 mvPosition =
+    modelViewMatrix * vec4(p, 1.0);
+
+  vViewDistance = length(mvPosition.xyz);
+  vNormalView = normalize(normalMatrix * normal);
+  vViewPosition = -mvPosition.xyz;
+
+  gl_Position =
+    projectionMatrix * mvPosition;
+}
+`;
+
+const throatFragmentShader = `
+uniform float uTime;
+uniform float uTravel;
+uniform float uSpeed;
+
+varying vec2 vUv;
+varying float vViewDistance;
+varying vec3 vNormalView;
+varying vec3 vViewPosition;
+
+void main() {
+  float u = vUv.x;
+  float v = vUv.y;
+
+  // Perspective-based depth shading.
+  float nearFactor = exp(
+    -vViewDistance * 0.045
+  );
+
+  // Longitudinal grid lines.
+  float radialDistance =
+    abs(fract(u * 16.0) - 0.5);
+
+  // Cross-sectional rings follow the
+  // non-linear physical geometry.
+  float flowTime = uTime * (
+    0.12 + uSpeed * 2.5
+  );
+
+  float depthDistance = abs(
+    fract(v * 24.0 - flowTime) - 0.5
+  );
+
+  // Near lines appear thicker.
+  float longitudinalWidth = mix(
+    0.009,
+    0.019,
+    nearFactor
+  );
+
+  float ringWidth = mix(
+    0.008,
+    0.023,
+    nearFactor
+  );
+
+  float longitudinalLines =
+    1.0 - smoothstep(
+      longitudinalWidth,
+      longitudinalWidth + 0.013,
+      radialDistance
+    );
+
+  float crossSectionLines =
+    1.0 - smoothstep(
+      ringWidth,
+      ringWidth + 0.016,
+      depthDistance
+    );
+
+  float grid =
+    longitudinalLines * 0.22 +
+    crossSectionLines * 0.36;
+
+  // Moving energy patterns.
+  float flowA = sin(
+    u * 6.2831853 * 8.0 +
+    v * 20.0 -
+    uTime * (0.35 + uSpeed * 4.0)
+  );
+
+  float flowB = sin(
+    u * 6.2831853 * 13.0 -
+    v * 27.0 +
+    uTime * 0.8
+  );
+
+  float turbulence =
+    flowA * 0.55 +
+    flowB * 0.25;
+
+  // Motion streaks become stronger while travelling.
+  float movingStreak = pow(
+    max(
+      0.0,
+      sin(
+        u * 6.2831853 * 10.0 +
+        v * 34.0 -
+        uTime * (0.6 + uSpeed * 5.0)
+      )
+    ),
+    13.0
+  ) * uSpeed;
+
+  vec3 deep = vec3(0.004, 0.008, 0.023);
+  vec3 blue = vec3(0.025, 0.14, 0.34);
+  vec3 cyan = vec3(0.07, 0.40, 0.63);
+  vec3 violet = vec3(0.16, 0.075, 0.31);
+
+  float energy = clamp(
+    0.48 + turbulence * 0.25,
+    0.0,
+    1.0
+  );
+
+  vec3 color = mix(
+    blue,
+    violet,
+    energy
+  );
+
+  color = mix(
+    color,
+    cyan,
+    smoothstep(-0.2, 0.8, flowB) * 0.16
+  );
+
+  // Near tunnel is brighter.
+  // Far tunnel gradually becomes darker.
+  float depthLighting = mix(
+    0.22,
+    1.0,
+    nearFactor
+  );
+
+  // View-facing surfaces receive more light.
+  // Grazing edges naturally become darker.
+  float facing = abs(
+    dot(
+      normalize(vNormalView),
+      normalize(vViewPosition)
+    )
+  );
+
+  float edgeShading =
+    0.38 + 0.62 * pow(facing, 0.7);
+
+  color *= depthLighting * edgeShading;
+
+  color += vec3(0.12, 0.34, 0.59) * grid;
+
+  color +=
+    vec3(0.12, 0.42, 0.82) *
+    movingStreak *
+    0.22;
+
+  // Subtle depth-based darkening.
+  color = mix(
+    deep,
+    color,
+    smoothstep(0.0, 0.85, nearFactor)
+  );
+
+  gl_FragColor = vec4(color, 1.0);
+}
+`;
+
+function WormholeThroat() {
+  const { camera } = useThree();
+
+  const previousCameraZ = useRef(camera.position.z);
+
+  const geometry = useMemo(
+    () => createThroatGeometry(),
+    []
+  );
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uTravel: { value: 0 },
+      uSpeed: { value: 0 },
+    }),
+    []
+  );
+
+  useFrame((state, delta) => {
+    uniforms.uTime.value = state.clock.elapsedTime;
+
+    const travel = cameraProgress(camera.position.z);
+
+    uniforms.uTravel.value = travel;
+
+    // Measure actual camera movement.
+    const cameraVelocity =
+      Math.abs(
+        camera.position.z - previousCameraZ.current
+      ) / Math.max(delta, 0.001);
+
+    previousCameraZ.current = camera.position.z;
+
+    // Convert camera velocity into shader motion speed.
+    const targetSpeed = THREE.MathUtils.clamp(
+      cameraVelocity / 24,
+      0,
+      1
+    );
+
+    uniforms.uSpeed.value = THREE.MathUtils.damp(
+      uniforms.uSpeed.value,
+      targetSpeed,
+      5,
+      delta
+    );
+  });
+
+  useEffect(() => {
+    return () => geometry.dispose();
+  }, [geometry]);
+
+  return (
+    <mesh
+      geometry={geometry}
+      renderOrder={1}
+    >
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={throatVertexShader}
+        fragmentShader={throatFragmentShader}
+        side={THREE.DoubleSide}
+        depthWrite
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
+/* =========================================
+   PARTICLE FLOW THROUGH THE TUNNEL
+========================================= */
+
+type FlowParticle = {
+  angle: number;
+  radialFactor: number;
+  depth: number;
+  speed: number;
+};
+
+function WormholeParticles() {
+  const { camera } = useThree();
+
+  const count = 1350;
+
+  const particles = useMemo<FlowParticle[]>(() => {
+    return Array.from({ length: count }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      radialFactor: 0.78 + Math.random() * 0.16,
+      depth: Math.random(),
+      speed: 0.24 + Math.random() * 0.38,
+    }));
+  }, []);
+
+  const geometry = useMemo(() => {
+    const positions = new Float32Array(count * 3);
+    const result = new THREE.BufferGeometry();
+
+    result.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+
+    return result;
+  }, [count]);
+
+  const pointsRef = useRef<THREE.Points>(null);
+
+  useFrame((_, delta) => {
+    const attribute = geometry.getAttribute(
+      "position"
+    ) as THREE.BufferAttribute;
+
+    const positions = attribute.array as Float32Array;
+
+    const travel = cameraProgress(camera.position.z);
+
+    const speedMultiplier = 1 + travel * 3.5;
+
+    particles.forEach((particle, index) => {
+      // Particles move from the exit towards the entrance.
+      particle.depth -=
+        delta *
+        particle.speed *
+        speedMultiplier;
+
+      if (particle.depth < 0) {
+        particle.depth = 1;
+        particle.angle = Math.random() * Math.PI * 2;
+      }
+
+      const radius =
+        throatRadius(particle.depth) *
+        particle.radialFactor;
+
+      const depth = warpedDepth(particle.depth);
+
+      positions[index * 3] =
+        Math.cos(particle.angle) * radius;
+
+      positions[index * 3 + 1] =
+        Math.sin(particle.angle) * radius;
+
+      positions[index * 3 + 2] =
+        ENTRANCE_Z - depth * THROAT_LENGTH;
+    });
+
+    attribute.needsUpdate = true;
+
+    if (pointsRef.current) {
+      pointsRef.current.rotation.z += delta * 0.0012;
+    }
+  });
+
+  useEffect(() => {
+    return () => geometry.dispose();
+  }, [geometry]);
+
+  return (
+    <points
+      ref={pointsRef}
+      geometry={geometry}
+      renderOrder={3}
+    >
+      <pointsMaterial
+        color="#b6d9ff"
+        size={0.023}
+        sizeAttenuation
+        transparent
+        opacity={0.63}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </points>
+  );
+}
+
+/* =========================================
+   CENTRAL EXIT PARTICLE CLUSTER
+========================================= */
+
+function createExitParticleGeometry() {
+  const count = 720;
+  const positions = new Float32Array(count * 3);
+
+  for (let i = 0; i < count; i++) {
+    const randomRadius = Math.sqrt(
+      -2 * Math.log(Math.max(Math.random(), 0.0001))
+    );
+
+    const angle = Math.random() * Math.PI * 2;
+
+    const x = Math.cos(angle) * randomRadius * 0.2;
+    const y = Math.sin(angle) * randomRadius * 0.2;
+
+    positions[i * 3] = x;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] =
+      EXIT_Z - 0.5 + (Math.random() - 0.5) * 1.2;
+  }
+
+  const geometry = new THREE.BufferGeometry();
+
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions, 3)
+  );
+
+  return geometry;
+}
+
+function createGlowTexture() {
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const center = size / 2;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x - center) / center;
+      const dy = (y - center) / center;
+
+      const radius = Math.sqrt(dx * dx + dy * dy);
+
+      const alpha = Math.exp(-radius * radius * 8);
+
+      const index = (y * size + x) * 4;
+
+      data[index] = 255;
+      data[index + 1] = 255;
+      data[index + 2] = 255;
+      data[index + 3] = Math.round(alpha * 255);
+    }
+  }
+
+  const texture = new THREE.DataTexture(
+    data,
+    size,
+    size,
+    THREE.RGBAFormat
+  );
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+
+  return texture;
+}
+
+function WormholeDestination() {
+  const geometry = useMemo(
+    () => createExitParticleGeometry(),
+    []
+  );
+
+  const texture = useMemo(
+    () => createGlowTexture(),
+    []
+  );
+
+  const outerGlow = useRef<THREE.Sprite>(null);
+  const innerGlow = useRef<THREE.Sprite>(null);
+
+  useFrame((state) => {
+    const pulse =
+      0.94 +
+      Math.sin(state.clock.elapsedTime * 1.05) * 0.06;
+
+    if (outerGlow.current) {
+      outerGlow.current.scale.set(
+        3.3 * pulse,
+        3.3 * pulse,
+        1
+      );
+    }
+
+    if (innerGlow.current) {
+      innerGlow.current.scale.set(
+        1.15 * pulse,
+        1.15 * pulse,
+        1
+      );
+    }
+  });
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      texture.dispose();
+    };
+  }, [geometry, texture]);
+
+  return (
+    <group position={[0, 0, 0]}>
+      <sprite
+        ref={outerGlow}
+        position={[0, 0, EXIT_Z - 0.2]}
+        scale={[3.3, 3.3, 1]}
+        renderOrder={2}
+      >
+        <spriteMaterial
+          map={texture}
+          color="#4b9fff"
+          transparent
+          opacity={0.30}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </sprite>
+
+      <sprite
+        ref={innerGlow}
+        position={[0, 0, EXIT_Z - 0.1]}
+        scale={[1.15, 1.15, 1]}
+        renderOrder={3}
+      >
+        <spriteMaterial
+          map={texture}
+          color="#d8ecff"
+          transparent
+          opacity={0.5}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </sprite>
+
+      <points
+        geometry={geometry}
+        renderOrder={4}
+      >
+        <pointsMaterial
+          color="#d4e9ff"
+          size={0.047}
+          sizeAttenuation
+          transparent
+          opacity={0.82}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </points>
+    </group>
+  );
+}
+
+/* =========================================
+   LIGHTING — NEAR / FAR DEPTH
+========================================= */
+
+function WormholeLighting() {
+  return (
+    <>
+      <pointLight
+        position={[0, 0, 1]}
+        color="#6abaff"
+        intensity={12}
+        distance={15}
+        decay={2}
+      />
+
+      <pointLight
+        position={[0, 0, -13]}
+        color="#7767d9"
+        intensity={6}
+        distance={18}
+        decay={2}
+      />
+
+      <pointLight
+        position={[0, 0, -33]}
+        color="#5aadef"
+        intensity={4}
+        distance={18}
+        decay={2}
+      />
+    </>
+  );
+}
+
+/* =========================================
+   CAMERA JOURNEY THROUGH THE WORMHOLE
+========================================= */
+
+function WormholeCameraJourney() {
+  const { camera } = useThree();
+
+  useLayoutEffect(() => {
+    const story = document.getElementById("wormhole-story");
+
+    if (!story) return;
+
+    const stops = [
+      {
+        position: [0, 0, 12] as const,
+        target: [0, 0, -0.5] as const,
+      },
+      {
+        position: [0, 0, 3.5] as const,
+        target: [0, 0, -10] as const,
+      },
+      {
+        position: [0, 0, -14] as const,
+        target: [0, 0, -27] as const,
+      },
+      {
+        position: [0, 0, EXIT_Z + 4] as const,
+        target: [0, 0, EXIT_Z - 8] as const,
+      },
+    ];
+
+    camera.position.set(
+      stops[0].position[0],
+      stops[0].position[1],
+      stops[0].position[2]
+    );
+
+    const lookTarget = new THREE.Vector3(
+      stops[0].target[0],
+      stops[0].target[1],
+      stops[0].target[2]
+    );
+
+    camera.lookAt(lookTarget);
+
+    const context = gsap.context(() => {
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: story,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1.1,
+          invalidateOnRefresh: true,
+        },
+        onUpdate: () => {
+          camera.lookAt(lookTarget);
+        },
+      });
+
+      const segmentDuration = 2 / 3;
+
+      stops.slice(1).forEach((stop, index) => {
+        const position = index * segmentDuration;
+
+        timeline.to(
+          camera.position,
+          {
+            x: stop.position[0],
+            y: stop.position[1],
+            z: stop.position[2],
+            duration: segmentDuration,
+            ease: "none",
+          },
+          position
+        );
+
+        timeline.to(
+          lookTarget,
+          {
+            x: stop.target[0],
+            y: stop.target[1],
+            z: stop.target[2],
+            duration: segmentDuration,
+            ease: "none",
+          },
+          position
+        );
+      });
+
+      ScrollTrigger.refresh();
+    }, story);
+
+    return () => context.revert();
+  }, [camera]);
+
+  return null;
+}
+
+/* =========================================
+   COMPLETE WORMHOLE WORLD
+========================================= */
+
+function WormholeWorld() {
+  return (
+    <>
+      <WormholeThroat />
+
+      <WormholeDestination />
+
+      <WormholeParticles />
+
+      <WormholeLighting />
+
+      <WormholeCameraJourney />
+    </>
+  );
+}
+
+/* =========================================
+   CANVAS
+========================================= */
+
+export default function WormholeScene() {
+  return (
+    <div className="wormhole-canvas">
+      <Canvas
+        camera={{
+          position: [0, 0, 12],
+          fov: 42,
+          near: 0.1,
+          far: 200,
+        }}
+        dpr={[1, 1.6]}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+        }}
+      >
+        <Suspense fallback={null}>
+          <WormholeWorld />
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}
