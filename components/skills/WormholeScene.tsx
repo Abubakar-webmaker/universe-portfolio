@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -24,10 +25,6 @@ const THROAT_LENGTH = 41;
 const ENTRANCE_Z = -0.65;
 const EXIT_Z = ENTRANCE_Z - THROAT_LENGTH;
 
-/* =========================================
-   NON-LINEAR DEPTH DISTRIBUTION
-========================================= */
-
 function warpedDepth(t: number) {
   const centered = 2 * t - 1;
   const sign = centered < 0 ? -1 : 1;
@@ -44,6 +41,15 @@ function throatRadius(t: number) {
   return (
     1.38 +
     2.15 * Math.pow(Math.abs(2 * t - 1), 1.45)
+  );
+}
+
+// Twist is strongest near the throat and fades
+// towards both openings to preserve alignment.
+function throatTwist(t: number) {
+  return (
+    Math.sin(Math.PI * t) * 0.48 +
+    Math.sin(Math.PI * 2 * t) * 0.075
   );
 }
 
@@ -72,11 +78,15 @@ function createThroatGeometry() {
 
     const depth = warpedDepth(t);
     const radius = throatRadius(t);
+    const twist = throatTwist(t);
+
     const z = ENTRANCE_Z - depth * THROAT_LENGTH;
 
     for (let i = 0; i <= radialSegments; i++) {
       const u = i / radialSegments;
-      const angle = u * Math.PI * 2;
+
+      const baseAngle = u * Math.PI * 2;
+      const angle = baseAngle + twist;
 
       const variation =
         Math.sin(angle * 4 + t * 7) * 0.012 +
@@ -129,7 +139,7 @@ function createThroatGeometry() {
 }
 
 /* =========================================
-   PERSPECTIVE-AWARE SPACETIME GRID
+   WORMHOLE SHADERS
 ========================================= */
 
 const throatVertexShader = `
@@ -203,17 +213,17 @@ void main() {
   float u = vUv.x;
   float v = vUv.y;
 
-  // Perspective-based depth shading.
+  // Near/far depth classification.
   float nearFactor = exp(
     -vViewDistance * 0.045
   );
 
-  // Longitudinal grid lines.
+  float farFactor = 1.0 - nearFactor;
+
+  // Preserve the existing grid density.
   float radialDistance =
     abs(fract(u * 16.0) - 0.5);
 
-  // Cross-sectional rings follow the
-  // non-linear physical geometry.
   float flowTime = uTime * (
     0.12 + uSpeed * 2.5
   );
@@ -222,36 +232,37 @@ void main() {
     fract(v * 24.0 - flowTime) - 0.5
   );
 
-  // Near lines appear thicker.
+  // Far lines become softer and less defined.
   float longitudinalWidth = mix(
-    0.009,
     0.019,
-    nearFactor
+    0.036,
+    farFactor
   );
 
   float ringWidth = mix(
-    0.008,
     0.023,
-    nearFactor
+    0.042,
+    farFactor
   );
 
   float longitudinalLines =
     1.0 - smoothstep(
       longitudinalWidth,
-      longitudinalWidth + 0.013,
+      longitudinalWidth + mix(0.013, 0.035, farFactor),
       radialDistance
     );
 
   float crossSectionLines =
     1.0 - smoothstep(
       ringWidth,
-      ringWidth + 0.016,
+      ringWidth + mix(0.016, 0.04, farFactor),
       depthDistance
     );
 
+  // Reduce far grid contrast.
   float grid =
-    longitudinalLines * 0.22 +
-    crossSectionLines * 0.36;
+    longitudinalLines * mix(0.22, 0.10, farFactor) +
+    crossSectionLines * mix(0.36, 0.13, farFactor);
 
   // Moving energy patterns.
   float flowA = sin(
@@ -270,7 +281,6 @@ void main() {
     flowA * 0.55 +
     flowB * 0.25;
 
-  // Motion streaks become stronger while travelling.
   float movingStreak = pow(
     max(
       0.0,
@@ -306,16 +316,13 @@ void main() {
     smoothstep(-0.2, 0.8, flowB) * 0.16
   );
 
-  // Near tunnel is brighter.
-  // Far tunnel gradually becomes darker.
+  // Near tunnel brighter, far tunnel darker.
   float depthLighting = mix(
     0.22,
     1.0,
     nearFactor
   );
 
-  // View-facing surfaces receive more light.
-  // Grazing edges naturally become darker.
   float facing = abs(
     dot(
       normalize(vNormalView),
@@ -335,12 +342,23 @@ void main() {
     movingStreak *
     0.22;
 
-  // Subtle depth-based darkening.
-  color = mix(
-    deep,
-    color,
-    smoothstep(0.0, 0.85, nearFactor)
+  // Atmospheric depth fade.
+  float visibility = smoothstep(
+    0.0,
+    0.85,
+    nearFactor
   );
+
+  color = mix(deep, color, visibility);
+
+  // Gentle edge vignette.
+  float edgeFade = smoothstep(
+    0.0,
+    0.72,
+    facing
+  );
+
+  color *= mix(0.65, 1.0, edgeFade);
 
   gl_FragColor = vec4(color, 1.0);
 }
@@ -372,7 +390,6 @@ function WormholeThroat() {
 
     uniforms.uTravel.value = travel;
 
-    // Measure actual camera movement.
     const cameraVelocity =
       Math.abs(
         camera.position.z - previousCameraZ.current
@@ -380,7 +397,6 @@ function WormholeThroat() {
 
     previousCameraZ.current = camera.position.z;
 
-    // Convert camera velocity into shader motion speed.
     const targetSpeed = THREE.MathUtils.clamp(
       cameraVelocity / 24,
       0,
@@ -417,7 +433,7 @@ function WormholeThroat() {
 }
 
 /* =========================================
-   PARTICLE FLOW THROUGH THE TUNNEL
+   PARTICLE FLOW
 ========================================= */
 
 type FlowParticle = {
@@ -463,15 +479,18 @@ function WormholeParticles() {
     const positions = attribute.array as Float32Array;
 
     const travel = cameraProgress(camera.position.z);
-
     const speedMultiplier = 1 + travel * 3.5;
 
     particles.forEach((particle, index) => {
-      // Particles move from the exit towards the entrance.
       particle.depth -=
         delta *
         particle.speed *
         speedMultiplier;
+
+      // Gentle rotational flow.
+      particle.angle += delta * (
+        0.18 + travel * 0.85
+      );
 
       if (particle.depth < 0) {
         particle.depth = 1;
@@ -484,11 +503,14 @@ function WormholeParticles() {
 
       const depth = warpedDepth(particle.depth);
 
+      const angle =
+        particle.angle + throatTwist(particle.depth);
+
       positions[index * 3] =
-        Math.cos(particle.angle) * radius;
+        Math.cos(angle) * radius;
 
       positions[index * 3 + 1] =
-        Math.sin(particle.angle) * radius;
+        Math.sin(angle) * radius;
 
       positions[index * 3 + 2] =
         ENTRANCE_Z - depth * THROAT_LENGTH;
@@ -526,7 +548,284 @@ function WormholeParticles() {
 }
 
 /* =========================================
-   CENTRAL EXIT PARTICLE CLUSTER
+   PROCEDURAL PORTAL TEXTURE
+========================================= */
+
+function createPortalTexture() {
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const nx = (x / size) * 2 - 1;
+      const ny = (y / size) * 2 - 1;
+
+      const radius = Math.sqrt(nx * nx + ny * ny);
+      const angle = Math.atan2(ny, nx);
+
+      const waveA = Math.sin(
+        nx * 13 + Math.sin(ny * 8) * 2.2
+      );
+
+      const waveB = Math.sin(
+        ny * 17 + Math.cos(nx * 7) * 2.4
+      );
+
+      const cloud = (
+        waveA + waveB +
+        Math.sin(angle * 5 + radius * 12)
+      ) / 3;
+
+      const nebula = THREE.MathUtils.clamp(
+        0.5 + cloud * 0.35,
+        0,
+        1
+      );
+
+      const centralLight = Math.exp(
+        -radius * radius * 5.5
+      );
+
+      const outerFade = 1.0 - THREE.MathUtils.smoothstep(
+        radius,
+        0.72,
+        1.0
+      );
+
+      const index = (y * size + x) * 4;
+
+      const red = THREE.MathUtils.lerp(
+        12,
+        125,
+        nebula * 0.55 + centralLight * 0.35
+      );
+
+      const green = THREE.MathUtils.lerp(
+        28,
+        205,
+        nebula * 0.48 + centralLight * 0.45
+      );
+
+      const blue = THREE.MathUtils.lerp(
+        90,
+        255,
+        0.45 + nebula * 0.35 + centralLight * 0.2
+      );
+
+      data[index] = red;
+      data[index + 1] = green;
+      data[index + 2] = blue;
+
+      data[index + 3] = Math.round(
+        outerFade *
+        (0.35 + nebula * 0.45 + centralLight * 0.2) *
+        255
+      );
+    }
+  }
+
+  const texture = new THREE.DataTexture(
+    data,
+    size,
+    size,
+    THREE.RGBAFormat
+  );
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.needsUpdate = true;
+
+  return texture;
+}
+
+function createGlowTexture() {
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const center = size / 2;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x - center) / center;
+      const dy = (y - center) / center;
+
+      const radius = Math.sqrt(dx * dx + dy * dy);
+      const alpha = Math.exp(-radius * radius * 8);
+
+      const index = (y * size + x) * 4;
+
+      data[index] = 255;
+      data[index + 1] = 255;
+      data[index + 2] = 255;
+      data[index + 3] = Math.round(alpha * 255);
+    }
+  }
+
+  const texture = new THREE.DataTexture(
+    data,
+    size,
+    size,
+    THREE.RGBAFormat
+  );
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+
+  return texture;
+}
+
+/* =========================================
+   CENTRAL PORTAL DESTINATION
+========================================= */
+
+function WormholeDestination() {
+  const geometry = useMemo(
+    () => createExitParticleGeometry(),
+    []
+  );
+
+  const portalTexture = useMemo(
+    () => createPortalTexture(),
+    []
+  );
+
+  const glowTexture = useMemo(
+    () => createGlowTexture(),
+    []
+  );
+
+  const portalGlow = useRef<THREE.Sprite>(null);
+  const outerGlow = useRef<THREE.Sprite>(null);
+  const innerGlow = useRef<THREE.Sprite>(null);
+
+  useFrame((state) => {
+    const time = state.clock.elapsedTime;
+
+    const pulse =
+      0.94 + Math.sin(time * 1.05) * 0.06;
+
+    if (portalGlow.current) {
+      const portalPulse =
+        1 + Math.sin(time * 0.7) * 0.045;
+
+      portalGlow.current.scale.set(
+        5.2 * portalPulse,
+        5.2 * portalPulse,
+        1
+      );
+
+      const material = portalGlow.current.material as THREE.SpriteMaterial;
+
+      material.opacity =
+        0.18 + Math.sin(time * 0.8) * 0.04;
+    }
+
+    if (outerGlow.current) {
+      outerGlow.current.scale.set(
+        3.3 * pulse,
+        3.3 * pulse,
+        1
+      );
+    }
+
+    if (innerGlow.current) {
+      innerGlow.current.scale.set(
+        1.15 * pulse,
+        1.15 * pulse,
+        1
+      );
+    }
+  });
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      portalTexture.dispose();
+      glowTexture.dispose();
+    };
+  }, [geometry, portalTexture, glowTexture]);
+
+  return (
+    <group>
+      {/* Distant universe visible through the exit */}
+      <sprite
+        ref={portalGlow}
+        position={[0, 0, EXIT_Z - 0.45]}
+        scale={[5.2, 5.2, 1]}
+        renderOrder={2}
+      >
+        <spriteMaterial
+          map={portalTexture}
+          transparent
+          opacity={0.20}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </sprite>
+
+      {/* Soft blue outer atmosphere */}
+      <sprite
+        ref={outerGlow}
+        position={[0, 0, EXIT_Z - 0.2]}
+        scale={[3.3, 3.3, 1]}
+        renderOrder={3}
+      >
+        <spriteMaterial
+          map={glowTexture}
+          color="#4b9fff"
+          transparent
+          opacity={0.30}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </sprite>
+
+      {/* Bright central portal opening */}
+      <sprite
+        ref={innerGlow}
+        position={[0, 0, EXIT_Z - 0.1]}
+        scale={[1.15, 1.15, 1]}
+        renderOrder={4}
+      >
+        <spriteMaterial
+          map={glowTexture}
+          color="#d8ecff"
+          transparent
+          opacity={0.5}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </sprite>
+
+      {/* Destination particle cluster */}
+      <points
+        geometry={geometry}
+        renderOrder={5}
+      >
+        <pointsMaterial
+          color="#d4e9ff"
+          size={0.047}
+          sizeAttenuation
+          transparent
+          opacity={0.82}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </points>
+    </group>
+  );
+}
+
+/* =========================================
+   EXIT PARTICLE GEOMETRY
 ========================================= */
 
 function createExitParticleGeometry() {
@@ -559,144 +858,8 @@ function createExitParticleGeometry() {
   return geometry;
 }
 
-function createGlowTexture() {
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
-  const center = size / 2;
-
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const dx = (x - center) / center;
-      const dy = (y - center) / center;
-
-      const radius = Math.sqrt(dx * dx + dy * dy);
-
-      const alpha = Math.exp(-radius * radius * 8);
-
-      const index = (y * size + x) * 4;
-
-      data[index] = 255;
-      data[index + 1] = 255;
-      data[index + 2] = 255;
-      data[index + 3] = Math.round(alpha * 255);
-    }
-  }
-
-  const texture = new THREE.DataTexture(
-    data,
-    size,
-    size,
-    THREE.RGBAFormat
-  );
-
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.minFilter = THREE.LinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-
-  return texture;
-}
-
-function WormholeDestination() {
-  const geometry = useMemo(
-    () => createExitParticleGeometry(),
-    []
-  );
-
-  const texture = useMemo(
-    () => createGlowTexture(),
-    []
-  );
-
-  const outerGlow = useRef<THREE.Sprite>(null);
-  const innerGlow = useRef<THREE.Sprite>(null);
-
-  useFrame((state) => {
-    const pulse =
-      0.94 +
-      Math.sin(state.clock.elapsedTime * 1.05) * 0.06;
-
-    if (outerGlow.current) {
-      outerGlow.current.scale.set(
-        3.3 * pulse,
-        3.3 * pulse,
-        1
-      );
-    }
-
-    if (innerGlow.current) {
-      innerGlow.current.scale.set(
-        1.15 * pulse,
-        1.15 * pulse,
-        1
-      );
-    }
-  });
-
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-      texture.dispose();
-    };
-  }, [geometry, texture]);
-
-  return (
-    <group position={[0, 0, 0]}>
-      <sprite
-        ref={outerGlow}
-        position={[0, 0, EXIT_Z - 0.2]}
-        scale={[3.3, 3.3, 1]}
-        renderOrder={2}
-      >
-        <spriteMaterial
-          map={texture}
-          color="#4b9fff"
-          transparent
-          opacity={0.30}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </sprite>
-
-      <sprite
-        ref={innerGlow}
-        position={[0, 0, EXIT_Z - 0.1]}
-        scale={[1.15, 1.15, 1]}
-        renderOrder={3}
-      >
-        <spriteMaterial
-          map={texture}
-          color="#d8ecff"
-          transparent
-          opacity={0.5}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </sprite>
-
-      <points
-        geometry={geometry}
-        renderOrder={4}
-      >
-        <pointsMaterial
-          color="#d4e9ff"
-          size={0.047}
-          sizeAttenuation
-          transparent
-          opacity={0.82}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </points>
-    </group>
-  );
-}
-
 /* =========================================
-   LIGHTING — NEAR / FAR DEPTH
+   LIGHTING
 ========================================= */
 
 function WormholeLighting() {
@@ -730,7 +893,7 @@ function WormholeLighting() {
 }
 
 /* =========================================
-   CAMERA JOURNEY THROUGH THE WORMHOLE
+   CAMERA JOURNEY
 ========================================= */
 
 function WormholeCameraJourney() {
@@ -835,13 +998,9 @@ function WormholeWorld() {
   return (
     <>
       <WormholeThroat />
-
       <WormholeDestination />
-
       <WormholeParticles />
-
       <WormholeLighting />
-
       <WormholeCameraJourney />
     </>
   );
