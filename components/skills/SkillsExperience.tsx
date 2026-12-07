@@ -1,14 +1,14 @@
 
 "use client";
 
-import VesselScene from "./VesselScene";
-import VesselJourney from "./VesselJourney";
+import WormholeScene from "./WormholeScene";
+import WormholeJourney from "./WormholeJourney";
 
 export default function SkillsExperience() {
   return (
     <main className="skills-experience">
-      <VesselScene />
-      <VesselJourney />
+      <WormholeScene />
+      <WormholeJourney />
     </main>
   );
 }
