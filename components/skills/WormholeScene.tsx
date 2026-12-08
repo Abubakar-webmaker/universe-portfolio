@@ -1081,6 +1081,7 @@ function WormholeLighting() {
    CAMERA JOURNEY
 ========================================= */
 
+
 function WormholeCameraJourney() {
   const { camera } = useThree();
 
@@ -1089,35 +1090,74 @@ function WormholeCameraJourney() {
 
     if (!story) return;
 
-    const stops = [
+    type CameraStop = {
+      position: [number, number, number];
+      target: [number, number, number];
+    };
+
+    // Initial cinematic approach.
+    const openingStops: CameraStop[] = [
       {
-        position: [0, 0, 12] as const,
-        target: [0, 0, -0.5] as const,
+        position: [0, 0, 12],
+        target: [0, 0, -0.5],
       },
       {
-        position: [0, 0, 3.5] as const,
-        target: [0, 0, -10] as const,
+        position: [0, 0, 3.5],
+        target: [0, 0, -7],
       },
       {
-        position: [0, 0, -14] as const,
-        target: [0, 0, -27] as const,
-      },
-      {
-        position: [0, 0, EXIT_Z + 4] as const,
-        target: [0, 0, EXIT_Z - 8] as const,
+        position: [0, 0, -1.5],
+        target: [0, 0, -10],
       },
     ];
 
+    // Camera stops in front of each department station.
+    const departmentStops: CameraStop[] = skillDepartments.map(
+      (department, index) => {
+        const stationX =
+          department.side === "left" ? -0.88 : 0.88;
+
+        const stationY = index % 2 === 0 ? 0.38 : -0.38;
+
+        return {
+          position: [
+            stationX * 0.35,
+            stationY * 0.35,
+            department.z + 3.5,
+          ],
+          target: [
+            stationX,
+            stationY,
+            department.z,
+          ],
+        };
+      },
+    );
+
+    // Final destination beyond the department journey.
+    const destinationStop: CameraStop = {
+      position: [0, 0, EXIT_Z + 4],
+      target: [0, 0, EXIT_Z - 8],
+    };
+
+    const stops: CameraStop[] = [
+      ...openingStops,
+      ...departmentStops,
+      destinationStop,
+    ];
+
+    const initialStop = stops[0];
+
     camera.position.set(
-      stops[0].position[0],
-      stops[0].position[1],
-      stops[0].position[2]
+      initialStop.position[0],
+      initialStop.position[1],
+      initialStop.position[2],
     );
 
     const lookTarget = new THREE.Vector3(
-      stops[0].target[0],
-      stops[0].target[1],
-      stops[0].target[2]
+      initialStop.target[0],
+      initialStop.target[1],
+      initialStop.target[2],
     );
 
     camera.lookAt(lookTarget);
@@ -1136,7 +1176,7 @@ function WormholeCameraJourney() {
         },
       });
 
-      const segmentDuration = 2 / 3;
+      const segmentDuration = 1;
 
       stops.slice(1).forEach((stop, index) => {
         const position = index * segmentDuration;
@@ -1150,7 +1190,7 @@ function WormholeCameraJourney() {
             duration: segmentDuration,
             ease: "none",
           },
-          position
+          position,
         );
 
         timeline.to(
@@ -1162,18 +1202,21 @@ function WormholeCameraJourney() {
             duration: segmentDuration,
             ease: "none",
           },
-          position
+          position,
         );
       });
 
       ScrollTrigger.refresh();
     }, story);
 
-    return () => context.revert();
+    return () => {
+      context.revert();
+    };
   }, [camera]);
 
   return null;
 }
+
 
 /* =========================================
    COMPLETE WORMHOLE WORLD
