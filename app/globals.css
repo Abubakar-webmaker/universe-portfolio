@@ -1597,3 +1597,114 @@ a {
     transition: none;
   }
 }
+
+
+
+/* =========================================
+   WORMHOLE DEPARTMENT HUD
+========================================= */
+
+.skills-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 36px;
+  pointer-events: none;
+}
+
+.skills-hud-content {
+  position: relative;
+  width: min(460px, 43vw);
+  max-height: calc(100svh - 72px);
+  overflow-y: auto;
+  pointer-events: auto;
+  animation: skills-hud-enter 0.45s ease both;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(130, 190, 255, 0.35) transparent;
+}
+
+.skills-hud-content .vessel-skill-showcase {
+  width: 100%;
+  max-height: none;
+}
+
+.skills-hud-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(190, 220, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(5, 13, 26, 0.8);
+  color: #dceaff;
+  font-size: 22px;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.skills-hud-close:hover {
+  background: rgba(40, 90, 145, 0.45);
+  border-color: rgba(160, 210, 255, 0.65);
+  transform: rotate(90deg);
+}
+
+@keyframes skills-hud-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(35px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* =========================================
+   MOBILE HUD
+========================================= */
+
+@media (max-width: 768px) {
+  .skills-hud {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .skills-hud-content {
+    width: 100%;
+    max-width: 520px;
+    max-height: min(62svh, 560px);
+  }
+
+  .skills-hud-content .vessel-skill-showcase {
+    width: 100%;
+    padding: 24px 22px;
+  }
+
+  .skills-hud-close {
+    top: 9px;
+    right: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-hud-content {
+    animation: none;
+  }
+
+  .skills-hud-close {
+    transition: none;
+  }
+}
