@@ -37,11 +37,7 @@ export const skillDepartments = [
     headline: "The logic behind every system.",
     description:
       "Working across programming languages to build applications, tools and lower-level engineering projects.",
-    technologies: [
-      "Go",
-      "TypeScript",
-      "JavaScript",
-    ],
+    technologies: ["Go", "TypeScript", "JavaScript"],
     proofTitle: "APPLICATION",
     proof:
       "Go — BitTorrent client. TypeScript — GitForge and KafkaForge engineering projects.",
@@ -134,17 +130,15 @@ export const skillDepartments = [
     proofTitle: "APPLICATION",
     proof:
       "Postman Collection AI Agent and AI Chat Platform with multi-provider AI integrations.",
-    learning: [
-      "Python",
-      "AI Agents",
-    ],
+    learning: ["Python", "AI Agents"],
     side: "right",
     color: "#f09fc9",
     z: -27,
   },
 ] as const;
 
-export type SkillDepartment = (typeof skillDepartments)[number];
+export type SkillDepartment =
+  (typeof skillDepartments)[number];
 
 export default function SkillShowcase({
   department,
@@ -152,62 +146,122 @@ export default function SkillShowcase({
   department: SkillDepartment;
 }) {
   return (
-    <div
-      className={`vessel-skill-showcase vessel-skill-${department.side}`}
+    <section
+      className="mission-dossier"
       style={
         {
           "--department-accent": department.color,
         } as CSSProperties
       }
     >
-      <div className="vessel-skill-status">
-        <span>DEPARTMENT {department.number}</span>
-        <span className="vessel-online-indicator">
-          <i />
-          SYSTEM ONLINE
-        </span>
+      <header className="dossier-header">
+        <div className="dossier-brand">
+          <span className="dossier-brand-mark">H</span>
+
+          <div>
+            <span>HERMES</span>
+            <small>TECHNICAL OPERATIONS</small>
+          </div>
+        </div>
+
+        <div className="dossier-header-meta">
+          <span>SKL / {department.number}</span>
+
+          <span className="dossier-status">
+            <i />
+            SELECTED
+          </span>
+        </div>
+      </header>
+
+      <div className="dossier-identity">
+        <div className="dossier-index">
+          <span>DEPARTMENT</span>
+          <strong>{department.number}</strong>
+          <span>
+            CLASSIFICATION / {department.id.toUpperCase()}
+          </span>
+        </div>
+
+        <div className="dossier-title">
+          <span>{department.category}</span>
+          <h2>{department.name}</h2>
+          <h3>{department.headline}</h3>
+        </div>
+
+        <p className="dossier-description">
+          {department.description}
+        </p>
       </div>
 
-      <span className="vessel-skill-category">
-        {department.category}
-      </span>
+      <div className="dossier-section-heading">
+        <span>01</span>
+        <h4>TECHNOLOGY INVENTORY</h4>
+        <span className="dossier-section-line" />
+        <small>
+          {department.technologies.length} SYSTEMS
+        </small>
+      </div>
 
-      <h1>{department.name}</h1>
+      <div className="dossier-technology-grid">
+        {department.technologies.map((technology, index) => (
+          <div
+            className="dossier-technology"
+            key={technology}
+          >
+            <span className="dossier-technology-index">
+              {String(index + 1).padStart(2, "0")}
+            </span>
 
-      <h2>{department.headline}</h2>
+            <span className="dossier-technology-name">
+              {technology}
+            </span>
 
-      <p className="vessel-skill-description">
-        {department.description}
-      </p>
-
-      <div className="vessel-skill-divider" />
-
-      <span className="vessel-skill-label">
-        TECHNOLOGY SYSTEMS
-      </span>
-
-      <div className="vessel-skill-tags">
-        {department.technologies.map((technology) => (
-          <span key={technology}>{technology}</span>
+            <span className="dossier-technology-indicator" />
+          </div>
         ))}
       </div>
 
-      <div className="vessel-skill-proof">
-        <span>{department.proofTitle}</span>
-        <p>{department.proof}</p>
+      <div className="dossier-proof">
+        <div className="dossier-section-heading">
+          <span>02</span>
+          <h4>ENGINEERING RECORD</h4>
+          <span className="dossier-section-line" />
+        </div>
+
+        <div className="dossier-proof-content">
+          <span>{department.proofTitle}</span>
+          <p>{department.proof}</p>
+        </div>
       </div>
 
       {"learning" in department && department.learning && (
-        <div className="vessel-learning">
-          <span>EXPLORING / CURRENT LEARNING</span>
+        <div className="dossier-learning">
+          <div className="dossier-section-heading">
+            <span>03</span>
+            <h4>ACTIVE RESEARCH</h4>
+            <span className="dossier-section-line" />
+          </div>
 
-          <div>
-            {department.learning.map((technology) => (
-              <span key={technology}>{technology}</span>
+          <div className="dossier-learning-list">
+            {department.learning.map((technology, index) => (
+              <div key={technology}>
+                <span>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <strong>{technology}</strong>
+                <small>IN PROGRESS</small>
+              </div>
             ))}
           </div>
         </div>
       )}
-    </div>
+
+      <footer className="dossier-footer">
+        <span>HERMES / SKILLS DIVISION</span>
+        <span>RECORD {department.number} — 06</span>
+      </footer>
+    </section>
   );
 }
