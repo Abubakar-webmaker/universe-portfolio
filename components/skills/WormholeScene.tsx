@@ -888,6 +888,7 @@ function DepartmentStation({
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
+  const innerRingRef = useRef<THREE.Mesh>(null);
   const coreRef = useRef<THREE.Mesh>(null);
 
   const color = useMemo(
@@ -895,16 +896,18 @@ function DepartmentStation({
     [department.color],
   );
 
+  const x = department.side === "left" ? -0.88 : 0.88;
+  const y = index % 2 === 0 ? 0.38 : -0.38;
+
   useFrame((state, delta) => {
     const time = state.clock.elapsedTime;
 
     if (groupRef.current) {
-      const targetScale = active ? 1.22 : 1;
-
+      const targetScale = active ? 1.08 : 1;
       const nextScale = THREE.MathUtils.damp(
         groupRef.current.scale.x,
         targetScale,
-        7,
+        6,
         delta,
       );
 
@@ -912,95 +915,93 @@ function DepartmentStation({
     }
 
     if (ringRef.current) {
-      ringRef.current.rotation.z += delta * (
-        active ? 0.42 : 0.2
-      );
+      ringRef.current.rotation.z += delta * (active ? 0.3 : 0.16);
+    }
+
+    if (innerRingRef.current) {
+      innerRingRef.current.rotation.z -= delta * 0.22;
     }
 
     if (coreRef.current) {
-      const pulse = 1 + Math.sin(time * 2.2 + index) * 0.09;
+      const pulse = 1 + Math.sin(time * 2 + index) * 0.055;
 
-      coreRef.current.scale.setScalar(
-        pulse * (active ? 1.18 : 1),
-      );
+      coreRef.current.scale.setScalar(pulse);
     }
   });
-
-  const x = department.side === "left" ? -0.88 : 0.88;
-  const y = index % 2 === 0 ? 0.38 : -0.38;
 
   return (
     <group
       ref={groupRef}
       position={[x, y, department.z]}
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect(department.id);
+      }}
+      onPointerOver={() => {
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "auto";
+      }}
     >
-      {/* Outer department ring */}
-      <mesh
-        ref={ringRef}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(department.id);
-        }}
-        onPointerOver={() => {
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = "auto";
-        }}
-      >
-        <torusGeometry args={[0.43, 0.025, 12, 64]} />
-
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={active ? 3.2 : 1.35}
-          metalness={0.35}
-          roughness={0.25}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Central interactive core */}
-      <mesh
-        ref={coreRef}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(department.id);
-        }}
-        onPointerOver={() => {
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = "auto";
-        }}
-      >
-        <sphereGeometry args={[0.13, 24, 24]} />
-
-        <meshStandardMaterial
-          color="#ffffff"
-          emissive={color}
-          emissiveIntensity={active ? 4 : 2}
-          metalness={0.2}
-          roughness={0.15}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Atmospheric glow */}
+      {/* Soft atmospheric halo */}
       <mesh>
-        <sphereGeometry args={[0.28, 24, 24]} />
+        <sphereGeometry args={[0.22, 24, 24]} />
 
         <meshBasicMaterial
           color={color}
           transparent
-          opacity={active ? 0.16 : 0.075}
+          opacity={active ? 0.12 : 0.055}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           toneMapped={false}
         />
       </mesh>
 
-      {/* Small orbital markers */}
+      {/* Main orbital ring */}
+      <mesh ref={ringRef}>
+        <torusGeometry args={[0.36, 0.018, 12, 64]} />
+
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
+          emissiveIntensity={active ? 2.8 : 1.2}
+          metalness={0.4}
+          roughness={0.28}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Secondary tilted orbital ring */}
+      <mesh
+        ref={innerRingRef}
+        rotation={[0.85, 0.35, 0]}
+      >
+        <torusGeometry args={[0.255, 0.009, 8, 48]} />
+
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={active ? 0.85 : 0.48}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Central energy core */}
+      <mesh ref={coreRef}>
+        <sphereGeometry args={[0.095, 24, 24]} />
+
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive={color}
+          emissiveIntensity={active ? 3.5 : 2}
+          metalness={0.25}
+          roughness={0.15}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Three small orbital markers */}
       {[0, 1, 2].map((marker) => {
         const angle = (marker / 3) * Math.PI * 2;
 
@@ -1008,12 +1009,12 @@ function DepartmentStation({
           <mesh
             key={marker}
             position={[
-              Math.cos(angle) * 0.57,
-              Math.sin(angle) * 0.57,
+              Math.cos(angle) * 0.48,
+              Math.sin(angle) * 0.48,
               0,
             ]}
           >
-            <sphereGeometry args={[0.035, 12, 12]} />
+            <sphereGeometry args={[0.023, 12, 12]} />
 
             <meshBasicMaterial
               color={color}
