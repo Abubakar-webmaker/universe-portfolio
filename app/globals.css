@@ -1708,3 +1708,473 @@ a {
     transition: none;
   }
 }
+
+
+
+/* =========================================
+   SKILLS HUD — PREMIUM INTERFACE REFINEMENT
+========================================= */
+
+.skills-hud {
+  padding: 32px;
+}
+
+.skills-hud-content {
+  width: min(440px, 40vw);
+  max-height: calc(100svh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(130, 190, 255, 0.3) transparent;
+}
+
+.skills-hud-content .vessel-skill-showcase {
+  width: 100%;
+  padding: 30px;
+  border-radius: 14px;
+  border: 1px solid
+    color-mix(in srgb, var(--department-accent) 30%, transparent);
+  border-left: 2px solid var(--department-accent);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(9, 19, 34, 0.96),
+      rgba(4, 10, 20, 0.91)
+    );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.38),
+    0 0 35px
+      color-mix(in srgb, var(--department-accent) 9%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.skills-hud-content .vessel-skill-right {
+  border-left: 1px solid
+    color-mix(in srgb, var(--department-accent) 30%, transparent);
+  border-right: 2px solid var(--department-accent);
+}
+
+.skills-hud-content .vessel-skill-status {
+  margin-bottom: 26px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(180, 210, 255, 0.12);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  line-height: 1.7;
+}
+
+.skills-hud-close {
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-color: rgba(190, 220, 255, 0.24);
+  background: rgba(3, 10, 20, 0.92);
+  transition: all 0.25s ease;
+}
+
+.skills-hud-close:hover {
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--department-accent) 35%, transparent);
+}
+
+@media (max-width: 768px) {
+  .skills-hud {
+    padding: 14px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  .skills-hud-content {
+    width: 100%;
+    max-width: 500px;
+    max-height: min(65svh, 580px);
+  }
+
+  .skills-hud-content .vessel-skill-showcase {
+    padding: 25px 21px;
+  }
+}
+
+@media (max-width: 380px) {
+  .skills-hud-content .vessel-skill-showcase {
+    padding: 22px 17px;
+  }
+}
+
+
+/* ==========================================
+   HERMES — TECHNICAL MISSION DOSSIER
+========================================== */
+
+.mission-dossier {
+  --department-accent: #69caff;
+
+  position: relative;
+  width: 100%;
+  padding: 22px;
+  overflow: hidden;
+
+  color: #dce7f3;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 25, 43, 0.98),
+      rgba(4, 10, 21, 0.99)
+    );
+
+  border: 1px solid rgba(142, 174, 207, 0.48);
+  border-radius: 2px;
+
+  box-shadow:
+    0 18px 55px rgba(0, 0, 0, 0.4),
+    inset 0 0 35px rgba(55, 110, 160, 0.035);
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.mission-dossier::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(140, 174, 205, 0.1);
+  pointer-events: none;
+}
+
+/* Header */
+
+.dossier-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(151, 183, 216, 0.24);
+}
+
+.dossier-brand,
+.dossier-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dossier-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+
+  border: 1px solid var(--department-accent);
+  color: var(--department-accent);
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dossier-brand div {
+  display: grid;
+  gap: 3px;
+}
+
+.dossier-brand div > span {
+  color: #e5edf6;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.dossier-brand small,
+.dossier-header-meta > span:first-child {
+  color: #8298b0;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.dossier-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: #a9c1d8;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.dossier-status i {
+  width: 6px;
+  height: 6px;
+  background: var(--department-accent);
+  box-shadow: 0 0 9px var(--department-accent);
+}
+
+/* Identity */
+
+.dossier-identity {
+  padding: 23px 0 20px;
+}
+
+.dossier-index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+
+  color: #8096ae;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+}
+
+.dossier-index strong {
+  color: var(--department-accent);
+  font-family: Consolas, monospace;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.dossier-title > span {
+  display: block;
+  margin-bottom: 8px;
+
+  color: var(--department-accent);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  line-height: 1.6;
+}
+
+.dossier-title h2 {
+  margin: 0;
+  color: #f0f4f8;
+
+  font-size: clamp(22px, 2.4vw, 29px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.dossier-title h3 {
+  margin: 9px 0 0;
+  color: #a7b9cb;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.dossier-description {
+  max-width: 540px;
+  margin: 16px 0 0;
+
+  color: #a5b5c6;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+/* Section headings */
+
+.dossier-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 11px;
+}
+
+.dossier-section-heading > span:first-child {
+  color: var(--department-accent);
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.dossier-section-heading h4 {
+  margin: 0;
+  color: #c6d4e2;
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.dossier-section-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(143, 172, 202, 0.22);
+}
+
+.dossier-section-heading small {
+  color: #71869c;
+  font-family: Consolas, monospace;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+/* Technology inventory */
+
+.dossier-technology-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgba(143, 172, 202, 0.2);
+  border-left: 1px solid rgba(143, 172, 202, 0.2);
+}
+
+.dossier-technology {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 39px;
+  padding: 8px 10px;
+
+  border-right: 1px solid rgba(143, 172, 202, 0.2);
+  border-bottom: 1px solid rgba(143, 172, 202, 0.2);
+
+  background: rgba(24, 49, 73, 0.18);
+}
+
+.dossier-technology-index {
+  color: #637f9a;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.dossier-technology-name {
+  min-width: 0;
+  flex: 1;
+
+  color: #d4dfeb;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.dossier-technology-indicator {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+
+  background: var(--department-accent);
+  opacity: 0.8;
+}
+
+/* Engineering record */
+
+.dossier-proof {
+  margin-top: 23px;
+}
+
+.dossier-proof-content {
+  padding: 13px 14px;
+  border-left: 2px solid var(--department-accent);
+
+  background: rgba(22, 43, 65, 0.38);
+}
+
+.dossier-proof-content > span {
+  color: var(--department-accent);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+.dossier-proof-content p {
+  margin: 8px 0 0;
+  color: #b5c3d1;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+/* Current learning */
+
+.dossier-learning {
+  margin-top: 20px;
+}
+
+.dossier-learning-list {
+  border-top: 1px solid rgba(143, 172, 202, 0.2);
+}
+
+.dossier-learning-list > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+  border-bottom: 1px solid rgba(143, 172, 202, 0.16);
+}
+
+.dossier-learning-list > div > span {
+  color: var(--department-accent);
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.dossier-learning-list strong {
+  flex: 1;
+  color: #d4dfeb;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.dossier-learning-list small {
+  color: #8c9fb2;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+/* Footer */
+
+.dossier-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: 20px;
+  padding-top: 12px;
+
+  border-top: 1px solid rgba(143, 172, 202, 0.2);
+
+  color: #71869c;
+  font-family: Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .mission-dossier {
+    padding: 18px;
+  }
+
+  .dossier-title h2 {
+    font-size: 24px;
+  }
+
+  .dossier-technology {
+    gap: 7px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mission-dossier {
+    padding: 14px;
+  }
+
+  .dossier-technology-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-brand small {
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-dossier {
+    scroll-behavior: auto;
+  }
+}
