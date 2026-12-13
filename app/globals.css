@@ -2178,3 +2178,590 @@ a {
     scroll-behavior: auto;
   }
 }
+
+
+/* =========================================
+   PROJECTS EXPERIENCE — SOLAR SYSTEM
+========================================= */
+
+.projects-experience {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  isolation: isolate;
+  background: transparent;
+}
+
+/* FIXED SOLAR SYSTEM ENVIRONMENT */
+
+.projects-space {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: auto;
+}
+
+.solar-system-canvas,
+.solar-system-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* SCROLL STORY */
+
+.projects-story {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.projects-overview-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.projects-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.projects-identity h1 {
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.projects-identity p {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 600px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* PLANET SECTIONS */
+
+.story-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 80px 9vw;
+}
+
+.projects-planet-section {
+  justify-content: flex-start;
+}
+
+.planet-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+}
+
+.planet-eyebrow {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.planet-content h2 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* ENDING SECTION */
+
+.projects-ending-section {
+  justify-content: center;
+}
+
+.projects-ending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.projects-ending h2 {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.projects-ending p {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* PROJECTS HUD */
+
+.projects-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 32px;
+}
+
+.projects-hud-content {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: projects-hud-enter 0.45s ease both;
+}
+
+.planet-info {
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 12px 16px;
+  border: 1px solid rgba(74, 158, 255, 0.4);
+  border-radius: 2px;
+  background: rgba(10, 20, 40, 0.5);
+}
+
+@keyframes projects-hud-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+  .story-section {
+    padding: 60px 6vw;
+    min-height: 90vh;
+  }
+
+  .projects-identity h1 {
+    font-size: 2.5rem;
+  }
+
+  .projects-identity p {
+    font-size: 1rem;
+  }
+
+  .planet-content h2 {
+    font-size: 1.8rem;
+  }
+
+  .projects-hud {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .story-section {
+    padding: 40px 4vw;
+    min-height: 80vh;
+  }
+
+  .projects-identity h1 {
+    font-size: 1.8rem;
+  }
+
+  .projects-identity p {
+    font-size: 0.95rem;
+  }
+
+  .planet-content h2 {
+    font-size: 1.4rem;
+  }
+
+  .planet-eyebrow {
+    font-size: 0.75rem;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-hud-content {
+    animation: none;
+  }
+}
+
+
+/* =========================================
+   PROJECTS EXPERIENCE — SOLAR SYSTEM PORTFOLIO
+========================================= */
+
+.projects-experience {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  isolation: isolate;
+  background: transparent;
+}
+
+/* Fixed Solar System 3D Scene */
+.projects-space {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: auto;
+}
+
+.solar-system-canvas,
+.solar-system-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scroll Journey Sections */
+.projects-story {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.story-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 80px 9vw;
+}
+
+/* Projects Overview */
+.projects-overview-section {
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.projects-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.projects-identity h1 {
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.projects-identity p {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 600px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Planet Sections */
+.projects-planet-section {
+  justify-content: flex-start;
+}
+
+.planet-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+}
+
+.planet-eyebrow {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.planet-content h2 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 0;
+  line-height: 1.2;
+}
+
+/* Ending Section */
+.projects-ending-section {
+  justify-content: center;
+}
+
+.projects-ending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.projects-ending h2 {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.projects-ending p {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* Projects HUD Interface */
+.projects-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 32px;
+}
+
+.projects-hud-content {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: projects-hud-enter 0.45s ease both;
+}
+
+.planet-info {
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 12px 16px;
+  border: 1px solid rgba(74, 158, 255, 0.4);
+  border-radius: 2px;
+  background: rgba(10, 20, 40, 0.5);
+}
+
+@keyframes projects-hud-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .story-section {
+    padding: 60px 6vw;
+    min-height: 90vh;
+  }
+
+  .projects-identity h1 {
+    font-size: 2.5rem;
+  }
+
+  .projects-identity p {
+    font-size: 1rem;
+  }
+
+  .planet-content h2 {
+    font-size: 1.8rem;
+  }
+
+  .projects-hud {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .story-section {
+    padding: 40px 4vw;
+    min-height: 80vh;
+  }
+
+  .projects-identity h1 {
+    font-size: 1.8rem;
+  }
+
+  .projects-identity p {
+    font-size: 0.95rem;
+  }
+
+  .planet-content h2 {
+    font-size: 1.4rem;
+  }
+
+  .planet-eyebrow {
+    font-size: 0.75rem;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .projects-hud-content {
+    animation: none;
+  }
+}
+
+
+/* =========================================
+   SCROLL JOURNEY MARKERS — SMOOTH TRANSITIONS
+========================================= */
+
+.projects-story-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Smooth scroll sections with indicators */
+.story-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 80px 9vw;
+  scroll-behavior: smooth;
+  transition: opacity 0.3s ease;
+}
+
+.story-section.projects-overview-section {
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.story-section.projects-planet-section {
+  justify-content: flex-start;
+}
+
+/* Planet section styling */
+.mercury-section .planet-eyebrow { color: #e8bd80; }
+.venus-section .planet-eyebrow { color: #ffc47c; }
+.earth-section .planet-eyebrow { color: #64e0c0; }
+.mars-section .planet-eyebrow { color: #ff6b4a; }
+.jupiter-section .planet-eyebrow { color: #c88b3a; }
+.saturn-section .planet-eyebrow { color: #f09fc9; }
+.uranus-section .planet-eyebrow { color: #69caff; }
+.neptune-section .planet-eyebrow { color: #a9c9ff; }
+
+/* Scroll transition animations */
+@media (prefers-reduced-motion: no-preference) {
+  .story-section {
+    animation: section-fade-in 0.6s ease-out forwards;
+    opacity: 0.7;
+  }
+
+  .story-section.projects-overview-section,
+  .story-section.projects-ending-section {
+    animation: section-fade-in-center 0.8s ease-out forwards;
+  }
+}
+
+@keyframes section-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes section-fade-in-center {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Scroll indicator line */
+.scroll-progress-line {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #69caff,
+    #4a9eff,
+    #a9c9ff
+  );
+  z-index: 999;
+  width: 0%;
+  transition: width 0.1s ease-out;
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .story-section {
+    padding: 60px 6vw;
+    min-height: 90vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .story-section {
+    padding: 40px 4vw;
+    min-height: 80vh;
+  }
+}
