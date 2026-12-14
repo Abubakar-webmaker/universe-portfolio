@@ -1,80 +1,143 @@
+
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera, Preload } from "@react-three/drei";
+import { Preload } from "@react-three/drei";
 import * as THREE from "three";
+
 import { BlackHoleCore } from "./BlackHoleCore";
 import { LensedStarfield } from "./StarField";
 
+import { CareerOrbit } from "./CareerOrbit";
+import { KnowledgePlane } from "./KnowledgePlane";
+import { CommunicationBeacon } from "./CommunicationBeacon";
+import { IdentityArchive } from "./IdentityArchive";
+
+type DimensionType = "1d" | "2d" | "3d" | "4d" | null;
+
 interface BlackHoleSceneProps {
   onSceneReady?: () => void;
-  dimensionActive?: string | null;
+  dimensionActive?: DimensionType;
+  onCareerSelect?: (index: number) => void;
+  onArticleSelect?: (index: number) => void;
+  onContactSelect?: (index: number) => void;
+  onResumeOpen?: () => void;
 }
 
-function SceneContent({ onSceneReady, dimensionActive }: BlackHoleSceneProps) {
-  const { scene, camera } = useThree();
-  const sceneRef = useRef<THREE.Group>(null);
-  const [time, setTime] = useState(0);
-  const [power, setPower] = useState(1);
-  const [lensIntensity, setLensIntensity] = useState(1);
+function SceneContent({
+  onSceneReady,
+  dimensionActive,
+  onCareerSelect,
+  onArticleSelect,
+  onContactSelect,
+  onResumeOpen,
+}: BlackHoleSceneProps) {
+  const { scene, camera, size } = useThree();
 
-  // Camera positioning
+  const cameraTarget = useRef(new THREE.Vector3(0, 1.75, 10));
+
   useEffect(() => {
-    if (camera && camera instanceof THREE.PerspectiveCamera) {
-      camera.position.set(0, 3, 8);
-      camera.lookAt(0, 0, 0);
-      camera.updateProjectionMatrix();
-    }
+    scene.background = new THREE.Color("#020306");
+    scene.fog = null;
 
-    // Lighting setup
-    scene.background = new THREE.Color(0x000000);
-    scene.fog = new THREE.Fog(0x000000, 50, 200);
+    const frame = requestAnimationFrame(() => {
+      onSceneReady?.();
+    });
 
-    // Add lights
-    const ambientLight = new THREE.AmbientLight(0x444444);
-    scene.add(ambientLight);
+    return () => cancelAnimationFrame(frame);
+  }, [scene, onSceneReady]);
 
-    const pointLight = new THREE.PointLight(0xffaa44, 2, 100);
-    pointLight.position.set(5, 5, 5);
-    scene.add(pointLight);
-
-    const pointLightBlue = new THREE.PointLight(0x4488ff, 1, 100);
-    pointLightBlue.position.set(-5, -3, 10);
-    scene.add(pointLightBlue);
-
-    onSceneReady?.();
-
-    return () => {
-      scene.remove(ambientLight, pointLight, pointLightBlue);
-    };
-  }, [scene, camera, onSceneReady]);
-
-  // Animation loop
   useFrame(({ clock }) => {
-    setTime(clock.getElapsedTime());
+    const elapsed = clock.getElapsedTime();
+    const aspect = size.width / Math.max(size.height, 1);
 
-    // Subtle camera orbit
-    const angle = clock.getElapsedTime() * 0.1;
-    const camX = Math.cos(angle) * 8;
-    const camZ = Math.sin(angle) * 8 + 8;
-    camera.position.lerp(new THREE.Vector3(camX, 3, camZ), 0.01);
+    const mobile = aspect < 0.72;
+
+    const cameraStops: Record<string, THREE.Vector3> = {
+      overview: new THREE.Vector3(0, mobile ? 1.1 : 1.75, mobile ? 13.2 : 10),
+      "1d": new THREE.Vector3(-0.7, mobile ? 1.2 : 1.9, mobile ? 14 : 11),
+      "2d": new THREE.Vector3(0, mobile ? 1.0 : 1.45, mobile ? 14 : 11.5),
+      "3d": new THREE.Vector3(0.8, mobile ? 1.2 : 1.6, mobile ? 15 : 12),
+      "4d": new THREE.Vector3(0, mobile ? 1.5 : 2, mobile ? 14 : 11),
+    };
+
+    const target =
+      cameraStops[dimensionActive ?? "overview"] ??
+      cameraStops.overview;
+
+    const drift = Math.sin(elapsed * 0.045) * 0.12;
+
+    cameraTarget.current.set(
+      target.x + drift,
+      target.y,
+      target.z,
+    );
+
+    camera.position.lerp(cameraTarget.current, 0.025);
     camera.lookAt(0, 0, 0);
   });
 
+  const lensIntensity = dimensionActive ? 1.12 : 1;
+
   return (
     <>
-      {/* Stars background */}
+      <ambientLight intensity={0.2} />
+
+      <pointLight
+        color="#ff8b45"
+        intensity={1.4}
+        distance={35}
+        position={[4, 5, 5]}
+      />
+
+      <pointLight
+        color="#426eff"
+        intensity={0.45}
+        distance={30}
+        position={[-5, -3, 4]}
+      />
+
       <LensedStarfield
-        count={1000}
-        radius={100}
+        count={1100}
+        radius={90}
         lensIntensity={lensIntensity}
       />
 
-      {/* Central Black Hole */}
-      <group ref={sceneRef}>
-        <BlackHoleCore time={time} power={power} lensIntensity={lensIntensity} />
-      </group>
+      {/* THE ONE CENTRAL BLACK HOLE */}
+      <BlackHoleCore
+        time={0}
+        power={1}
+        lensIntensity={lensIntensity}
+      />
+
+      {/* 1D — CAREER ORBIT */}
+      <CareerOrbit
+        isActive={dimensionActive === "1d"}
+        opacity={dimensionActive === "1d" ? 1 : 0}
+        onSelectMilestone={onCareerSelect}
+      />
+
+      {/* 2D — KNOWLEDGE SIGNALS */}
+      <KnowledgePlane
+        isActive={dimensionActive === "2d"}
+        opacity={dimensionActive === "2d" ? 1 : 0}
+        onSelectArticle={onArticleSelect}
+      />
+
+      {/* 3D — COMMUNICATION BEACON */}
+      <CommunicationBeacon
+        isActive={dimensionActive === "3d"}
+        opacity={dimensionActive === "3d" ? 1 : 0}
+        onSelectDestination={onContactSelect}
+      />
+
+      {/* 4D — IDENTITY ARCHIVE */}
+      <IdentityArchive
+        isActive={dimensionActive === "4d"}
+        opacity={dimensionActive === "4d" ? 1 : 0}
+        onOpenResume={onResumeOpen}
+      />
 
       <Preload all />
     </>
@@ -84,24 +147,47 @@ function SceneContent({ onSceneReady, dimensionActive }: BlackHoleSceneProps) {
 export function BlackHoleScene({
   onSceneReady,
   dimensionActive,
+  onCareerSelect,
+  onArticleSelect,
+  onContactSelect,
+  onResumeOpen,
 }: BlackHoleSceneProps) {
-  const [hasWebGL, setHasWebGL] = useState(true);
+  const [hasWebGL, setHasWebGL] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Check WebGL availability
     const canvas = document.createElement("canvas");
-    const gl =
-      canvas.getContext("webgl") || canvas.getContext("webgl2");
-    setHasWebGL(!!gl);
+
+    const context =
+      canvas.getContext("webgl2") ??
+      canvas.getContext("webgl");
+
+    setHasWebGL(Boolean(context));
+
+    return () => {
+      canvas.width = 0;
+      canvas.height = 0;
+    };
   }, []);
+
+  if (hasWebGL === null) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-[#020306]">
+        <span className="font-mono text-xs tracking-[0.3em] text-white/40">
+          INITIALIZING BLACK HOLE
+        </span>
+      </div>
+    );
+  }
 
   if (!hasWebGL) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-black">
-        <div className="text-center text-white">
-          <p className="text-xl mb-2">WebGL not available</p>
-          <p className="text-sm text-gray-400">
-            Your browser does not support WebGL. Please try a modern browser.
+      <div className="flex h-full w-full items-center justify-center bg-black px-6 text-center">
+        <div className="max-w-md">
+          <p className="mb-2 text-lg text-white">
+            WebGL Not Available
+          </p>
+          <p className="text-sm text-white/50">
+            This device cannot render the interactive 3D experience.
           </p>
         </div>
       </div>
@@ -110,18 +196,27 @@ export function BlackHoleScene({
 
   return (
     <Canvas
-      camera={{ position: [0, 3, 8], fov: 75, far: 500 }}
+      camera={{
+        position: [0, 1.75, 10],
+        fov: 48,
+        near: 0.1,
+        far: 300,
+      }}
+      dpr={[1, 1.6]}
       gl={{
         antialias: true,
-        alpha: true,
-        pixelRatio: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1,
+        alpha: false,
+        powerPreference: "high-performance",
       }}
-      className="w-full h-full"
+      className="h-full w-full"
     >
-      <PerspectiveCamera makeDefault position={[0, 3, 8]} fov={75} far={500} />
       <SceneContent
         onSceneReady={onSceneReady}
         dimensionActive={dimensionActive}
+        onCareerSelect={onCareerSelect}
+        onArticleSelect={onArticleSelect}
+        onContactSelect={onContactSelect}
+        onResumeOpen={onResumeOpen}
       />
     </Canvas>
   );
