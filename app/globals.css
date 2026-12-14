@@ -2222,12 +2222,12 @@ a {
 
 .projects-overview-section {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 24px;
+  padding: 80px 9vw 24px;
   pointer-events: none;
 }
 
@@ -2235,25 +2235,28 @@ a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
-  gap: 20px;
+  gap: 16px;
+  max-width: 700px;
 }
 
 .projects-identity h1 {
-  font-size: 4rem;
+  font-size: 3.5rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   margin: 0;
   text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.95);
 }
 
 .projects-identity p {
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.65);
   max-width: 600px;
   margin: 0;
-  line-height: 1.6;
+  line-height: 1.5;
+  font-weight: 300;
 }
 
 /* PLANET SECTIONS */
@@ -2370,22 +2373,41 @@ a {
 
 /* RESPONSIVE DESIGN */
 
-@media (max-width: 768px) {
-  .story-section {
-    padding: 60px 6vw;
-    min-height: 90vh;
+@media (max-width: 1024px) {
+  .projects-overview-section {
+    padding: 60px 7vw 24px;
   }
 
   .projects-identity h1 {
-    font-size: 2.5rem;
+    font-size: 3rem;
   }
 
   .projects-identity p {
-    font-size: 1rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .story-section {
+    padding: 50px 6vw;
+    min-height: 85vh;
+  }
+
+  .projects-overview-section {
+    padding: 50px 6vw 20px;
+  }
+
+  .projects-identity h1 {
+    font-size: 2.2rem;
+    letter-spacing: 0.1em;
+  }
+
+  .projects-identity p {
+    font-size: 0.9rem;
   }
 
   .planet-content h2 {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
   }
 
   .projects-hud {
@@ -3570,5 +3592,252 @@ a {
 
   .link-icon {
     transition: none;
+  }
+}
+
+
+/* =========================================
+   SOLAR SYSTEM PROJECTS — SCROLL JOURNEY
+========================================= */
+
+.projects-experience {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  isolation: isolate;
+  background: transparent;
+}
+
+.projects-space {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: auto;
+}
+
+.solar-system-canvas,
+.solar-system-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scroll story sections */
+
+.projects-story {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.story-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 80px 9vw;
+  pointer-events: none;
+}
+
+.projects-overview-section {
+  justify-content: center;
+}
+
+.projects-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.projects-identity h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.8rem, 5vw, 3.8rem);
+  font-weight: 500;
+  letter-spacing: clamp(0.3rem, 1.5vw, 1.1rem);
+  text-indent: clamp(0.3rem, 1.5vw, 1.1rem);
+  text-shadow: 0 0 25px rgba(105, 168, 255, 0.5);
+  user-select: none;
+}
+
+.projects-identity p {
+  margin-top: 20px;
+  color: #9bbce8;
+  font-size: clamp(14px, 2vw, 18px);
+  max-width: 600px;
+}
+
+/* Planet sections */
+
+.projects-planet-section {
+  justify-content: flex-start;
+}
+
+.planet-content {
+  width: min(100%, 950px);
+  max-width: 600px;
+  opacity: 1;
+}
+
+.planet-eyebrow {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #9bbce8;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+}
+
+.planet-content h2 {
+  margin: 0 0 20px 0;
+  color: #fff;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.planet-content p {
+  margin: 0;
+  color: #9bbce8;
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.6;
+  max-width: 500px;
+}
+
+/* Planet-specific sections */
+
+.mercury-section {
+  /* Mercury is close to sun, left side */
+}
+
+.venus-section {
+  /* Venus is second, upper right */
+}
+
+.earth-section {
+  /* Earth is center area */
+}
+
+.mars-section {
+  /* Mars is right side */
+}
+
+.jupiter-section {
+  /* Jupiter is far right */
+}
+
+.saturn-section {
+  /* Saturn is far upper right */
+}
+
+.uranus-section {
+  /* Uranus is very far */
+}
+
+.neptune-section {
+  /* Neptune is farthest */
+}
+
+/* Ending section */
+
+.projects-ending-section {
+  justify-content: center;
+}
+
+.projects-ending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.projects-ending h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.projects-ending p {
+  margin-top: 20px;
+  color: #9bbce8;
+  font-size: clamp(14px, 2vw, 18px);
+}
+
+/* Projects HUD */
+
+.projects-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Responsive adjustments */
+
+@media (max-width: 1024px) {
+  .story-section {
+    padding: 60px 8vw;
+  }
+
+  .planet-content {
+    max-width: 500px;
+  }
+}
+
+@media (max-width: 768px) {
+  .story-section {
+    padding: 50px 6vw;
+  }
+
+  .projects-identity h1 {
+    font-size: clamp(1.5rem, 4vw, 2.8rem);
+  }
+
+  .planet-content h2 {
+    font-size: clamp(24px, 4vw, 40px);
+  }
+
+  .planet-eyebrow {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .story-section {
+    padding: 40px 5vw;
+    min-height: auto;
+    min-height: auto;
+  }
+
+  .projects-identity h1 {
+    font-size: 1.8rem;
+  }
+
+  .planet-content {
+    max-width: 100%;
+  }
+
+  .planet-content h2 {
+    font-size: 24px;
+  }
+
+  .planet-content p {
+    font-size: 14px;
   }
 }
