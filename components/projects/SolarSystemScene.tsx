@@ -90,7 +90,7 @@ export default function SolarSystemScene({
     const handleResize = () => {
       const devicePixelRatio = window.devicePixelRatio;
       const isMobile = window.innerWidth < 768;
-      const isLowPower = navigator.deviceMemory ? navigator.deviceMemory <= 4 : false;
+      const isLowPower = (navigator as any).deviceMemory ? (navigator as any).deviceMemory <= 4 : false;
       
       let pixelRatio = Math.min(devicePixelRatio, 1.5);
       if (isMobile || isLowPower) {
@@ -135,7 +135,7 @@ export default function SolarSystemScene({
         {/* Solar System */}
         <Suspense fallback={null}>
           <SolarSystem
-            onCameraRequest={onCameraUpdate}
+            onCameraRequest={undefined}
             onProjectSelect={onProjectSelect}
             onProjectDeselect={onProjectDeselect}
             selectedProject={selectedProject}
