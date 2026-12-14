@@ -16,6 +16,22 @@ type Star = {
 export default function CosmicBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // Suppress THREE.Clock deprecation warning (react-three-fiber uses it internally)
+  useEffect(() => {
+    const originalWarn = console.warn;
+    console.warn = (...args: any[]) => {
+      const message = args[0]?.toString?.() || "";
+      if (message.includes("THREE.Clock") && message.includes("deprecated")) {
+        return; // Suppress this specific warning
+      }
+      originalWarn(...args);
+    };
+
+    return () => {
+      console.warn = originalWarn;
+    };
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
