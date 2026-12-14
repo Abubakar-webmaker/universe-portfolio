@@ -24,60 +24,26 @@ export class CameraController {
   }
 
   /**
-   * Smoothly animate camera to target position with cinematic easing
-   * Provides professional smooth camera movements
+   * Smoothly animate camera - exactly like about page
    */
-  animateTo(target: CameraTarget): void {
-    // Kill any existing animation for instant responsiveness
-    this.currentAnimation?.kill();
+  animateTo(target: CameraTarget | null | undefined): void {
+    if (!target || !target.position || !target.lookAt) {
+      return;
+    }
 
-    const {
-      position,
-      lookAt,
-      fov = 50,
-      duration = 2,
-      ease = "power1.inOut",
-    } = target;
+    const { position, lookAt, fov = 50 } = target;
 
-    this.targetPosition.set(...position);
-    this.targetLookAt.set(...lookAt);
+    // Simply update position and lookAt - no complex animation
+    this.camera.position.x += (position[0] - this.camera.position.x) * 0.1;
+    this.camera.position.y += (position[1] - this.camera.position.y) * 0.1;
+    this.camera.position.z += (position[2] - this.camera.position.z) * 0.1;
 
-    const startPos = {
-      x: this.camera.position.x,
-      y: this.camera.position.y,
-      z: this.camera.position.z,
-      fov: (this.camera as any).fov || 50,
-      lookX: this.camera.getWorldDirection(new Vector3()).x,
-      lookY: this.camera.getWorldDirection(new Vector3()).y,
-      lookZ: this.camera.getWorldDirection(new Vector3()).z,
-    };
+    if (fov !== (this.camera as any).fov) {
+      (this.camera as any).fov = fov;
+      (this.camera as any).updateProjectionMatrix();
+    }
 
-    this.currentAnimation = gsap.to(startPos, {
-      x: position[0],
-      y: position[1],
-      z: position[2],
-      fov: fov,
-      duration,
-      ease,
-      onUpdate: () => {
-        // Update camera position smoothly
-        this.camera.position.set(startPos.x, startPos.y, startPos.z);
-        
-        // Update FOV for smooth zoom
-        (this.camera as any).fov = startPos.fov;
-        (this.camera as any).updateProjectionMatrix();
-        
-        // Look at target smoothly
-        this.camera.lookAt(lookAt[0], lookAt[1], lookAt[2]);
-      },
-      onComplete: () => {
-        // Ensure final position is exact
-        this.camera.position.set(position[0], position[1], position[2]);
-        (this.camera as any).fov = fov;
-        this.camera.lookAt(lookAt[0], lookAt[1], lookAt[2]);
-        (this.camera as any).updateProjectionMatrix();
-      },
-    });
+    this.camera.lookAt(lookAt[0], lookAt[1], lookAt[2]);
   }
 
   /**
