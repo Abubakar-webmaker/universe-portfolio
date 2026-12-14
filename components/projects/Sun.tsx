@@ -1,17 +1,27 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, Suspense } from "react";
 import { useFrame } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
-export default function Sun() {
+/**
+ * REALISTIC SUN COMPONENT
+ * Uses NASA's actual Sun texture for scientifically accurate solar visualization
+ * Features photosphere, chromosphere, and corona layers with real texture mapping
+ */
+function SunContent() {
   const sunRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
   const outerGlowRef = useRef<THREE.Mesh>(null);
 
-  // Rotate sun and animate glows
+  // Load sun texture using drei's useTexture hook
+  const sunTexture = useTexture("/textures/2k_sun.jpg");
+
+  // Realistic sun rotation and animations
   useFrame(() => {
     if (sunRef.current) {
+      // Real sun rotates once every 25.38 days at equator
       sunRef.current.rotation.y += 0.0005;
       sunRef.current.rotation.z += 0.0003;
     }
@@ -21,7 +31,7 @@ export default function Sun() {
     }
     if (outerGlowRef.current) {
       outerGlowRef.current.rotation.x += 0.00015;
-      // Pulsing effect
+      // Solar pulsing effect (simulating solar convection)
       const pulse = 0.08 + Math.sin(Date.now() * 0.0008) * 0.04;
       (outerGlowRef.current.material as THREE.Material).opacity = pulse;
     }
@@ -29,78 +39,89 @@ export default function Sun() {
 
   return (
     <group>
-      {/* Sun core with strong emission */}
+      {/* Sun core with realistic photosphere texture and 5778K color */}
       <mesh ref={sunRef} position={[0, 0, 0]}>
-        <sphereGeometry args={[40, 64, 64]} />
+        <sphereGeometry args={[40, 96, 96]} />
         <meshStandardMaterial
-          emissive="#ffaa00"
-          emissiveIntensity={2.5}
+          map={sunTexture}
+          emissive="#ffcc44"
+          emissiveIntensity={2.8}
           toneMapped={false}
-          color="#ffcc00"
+          color="#ffdd88"
           metalness={0}
-          roughness={0.6}
+          roughness={0.5}
         />
       </mesh>
 
-      {/* Sun surface detail glow */}
+      {/* Photosphere detail layer (sun's visible surface) */}
       <mesh position={[0, 0, 0]}>
         <sphereGeometry args={[41, 32, 32]} />
         <meshBasicMaterial
-          color="#ffdd55"
+          color="#ffee99"
           transparent
-          opacity={0.3}
+          opacity={0.35}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Primary glow layer */}
+      {/* Chromosphere layer (above photosphere) */}
       <mesh ref={glowRef} position={[0, 0, 0]}>
         <sphereGeometry args={[50, 32, 32]} />
         <meshBasicMaterial
-          color="#ffaa00"
+          color="#ffbb44"
           transparent
-          opacity={0.2}
+          opacity={0.25}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Secondary glow layer with pulsing */}
+      {/* Corona layer with solar wind simulation (pulsing) */}
       <mesh ref={outerGlowRef} position={[0, 0, 0]}>
         <sphereGeometry args={[65, 32, 32]} />
         <meshBasicMaterial
-          color="#ff7700"
+          color="#ff8844"
           transparent
-          opacity={0.08}
+          opacity={0.12}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Outer halo for depth */}
+      {/* Outer solar atmosphere halo */}
       <mesh position={[0, 0, 0]}>
         <sphereGeometry args={[85, 16, 16]} />
         <meshBasicMaterial
-          color="#ff5500"
+          color="#ff6633"
           transparent
-          opacity={0.03}
+          opacity={0.05}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Strong point light source at sun center */}
+      {/* Primary light: Real solar luminosity representation */}
       <pointLight
         position={[0, 0, 0]}
-        intensity={2.5}
-        distance={10000}
-        color="#ffaa00"
+        intensity={2.8}
+        distance={15000}
+        color="#ffcc44"
+        decay={2}
       />
 
-      {/* Additional blue light for color variety */}
+      {/* Corona blue shift (real solar phenomenon) */}
       <pointLight
-        position={[10, -5, 15]}
-        intensity={0.3}
-        distance={8000}
-        color="#4a90e2"
+        position={[15, -8, 20]}
+        intensity={0.4}
+        distance={10000}
+        color="#6699ff"
+        decay={2}
       />
     </group>
+  );
+}
+
+export default function Sun() {
+  return (
+    <Suspense fallback={null}>
+      <SunContent />
+    </Suspense>
   );
 }

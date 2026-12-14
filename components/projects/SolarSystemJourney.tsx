@@ -21,59 +21,60 @@ interface SolarSystemJourneyProps {
 /**
  * Professional camera targets for each planet
  * Positioned to show each planet prominently with its orbital region
+ * Distances updated for realistic orbital positioning
  */
 export const cameraTargets: Record<string, CameraTarget> = {
   overview: {
-    position: [0, 160, 240],
+    position: [0, 200, 350],
     lookAt: [0, 0, 0],
-    fov: 48,
+    fov: 45,
     duration: 2.5,
   },
   mercury: {
-    position: [120, 60, 90],
-    lookAt: [60, 0, 0],
+    position: [120, 60, 100],
+    lookAt: [70, 0, 0],
     fov: 42,
     duration: 2,
   },
   venus: {
-    position: [170, 70, 110],
-    lookAt: [110, 0, 0],
+    position: [170, 70, 130],
+    lookAt: [115, 0, 0],
     fov: 42,
     duration: 2,
   },
   earth: {
-    position: [220, 85, 140],
+    position: [220, 90, 160],
     lookAt: [160, 0, 0],
     fov: 42,
     duration: 2,
   },
   mars: {
-    position: [280, 95, 160],
-    lookAt: [210, 0, 0],
+    position: [280, 100, 180],
+    lookAt: [220, 0, 0],
     fov: 42,
     duration: 2,
   },
   jupiter: {
-    position: [400, 120, 210],
-    lookAt: [310, 0, 0],
+    position: [420, 140, 240],
+    lookAt: [340, 0, 0],
     fov: 44,
     duration: 2.5,
   },
   saturn: {
-    position: [500, 140, 240],
-    lookAt: [400, 0, 0],
+    position: [540, 160, 290],
+    lookAt: [440, 0, 0],
     fov: 44,
     duration: 2.5,
   },
   uranus: {
-    position: [580, 150, 260],
-    lookAt: [480, 0, 0],
+    position: [660, 180, 320],
+    lookAt: [540, 0, 0],
     fov: 45,
     duration: 2.5,
   },
   neptune: {
-    position: [650, 160, 280],
-    lookAt: [550, 0, 0],
+    position: [760, 200, 350],
+    lookAt: [620, 0, 0],
     fov: 45,
     duration: 2.5,
   },
