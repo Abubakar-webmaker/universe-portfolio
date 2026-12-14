@@ -174,22 +174,22 @@ export default function ProjectSatellite({
         </mesh>
 
         {/* Visual connector - small line to planet */}
-        <line position={[0, 0, 0]}>
-          <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              count={2}
-              array={new Float32Array([0, 0, 0, -satelliteOrbitRadius * 0.3, 0, 0])}
-              itemSize={3}
-            />
-          </bufferGeometry>
+        <lineSegments 
+          geometry={
+            (() => {
+              const geo = new THREE.BufferGeometry();
+              geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, -satelliteOrbitRadius * 0.3, 0, 0]), 3));
+              return geo;
+            })()
+          }
+        >
           <lineBasicMaterial
             color={isSelected ? 0x4a9eff : hovered ? 0x7ba3ff : 0x556677}
             transparent
             opacity={isSelected ? 0.6 : hovered ? 0.3 : 0.1}
             depthWrite={false}
           />
-        </line>
+        </lineSegments>
       </group>
     </group>
   );
