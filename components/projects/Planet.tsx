@@ -4,7 +4,9 @@ import { useRef, useEffect, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { type PlanetData } from "./SolarSystem";
+import { getProjectsByPlanet, type PlanetId } from "@/data/projects";
 import Rings from "./Rings";
+import ProjectSatellite from "./ProjectSatellite";
 
 interface PlanetProps {
   data: PlanetData;
@@ -12,6 +14,9 @@ interface PlanetProps {
   isSelected: boolean;
   onSelect: () => void;
   onDeselect: () => void;
+  onProjectSelect?: (projectId: string) => void;
+  onProjectDeselect?: () => void;
+  selectedProject?: string | null;
 }
 
 export default function Planet({
@@ -20,11 +25,19 @@ export default function Planet({
   isSelected,
   onSelect,
   onDeselect,
+  onProjectSelect,
+  onProjectDeselect,
+  selectedProject,
 }: PlanetProps) {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
   const selectionRef = useRef<THREE.Mesh>(null);
+  const atmosphereRef = useRef<THREE.Mesh>(null);
+  const glowRef = useRef<THREE.Mesh>(null);
+
+  // Get projects for this planet
+  const projects = getProjectsByPlanet(data.id as PlanetId);
 
   // Register reference with parent
   useEffect(() => {
@@ -43,7 +56,7 @@ export default function Planet({
     }
   }, [data.texturePath]);
 
-  // Planet rotation and selection glow
+  // Planet rotation, selection glow, and atmosphere animation
   useFrame(() => {
     if (meshRef.current) {
       // Rotation around own axis
@@ -60,11 +73,22 @@ export default function Planet({
       selectionRef.current.scale.z =
         1 + Math.sin(Date.now() * 0.003) * 0.15;
     }
+
+    // Atmosphere subtle rotation
+    if (atmosphereRef.current) {
+      atmosphereRef.current.rotation.y += 0.0005;
+    }
+
+    // Glow pulsing animation
+    if (glowRef.current) {
+      const glowIntensity = 0.2 + Math.sin(Date.now() * 0.0015) * 0.1;
+      (glowRef.current.material as THREE.Material).opacity = glowIntensity;
+    }
   });
 
   // Handle click for selection
-  const handleClick = (e: THREE.Event) => {
-    e.stopPropagation();
+  const handleClick = (e: any) => {
+    e.stopPropagation?.();
     if (isSelected) {
       onDeselect();
     } else {
@@ -76,14 +100,18 @@ export default function Planet({
   const planetMaterial = texture ? (
     <meshStandardMaterial
       map={texture}
-      metalness={0.1}
-      roughness={0.8}
+      metalness={0.2}
+      roughness={0.75}
+      emissive={data.color}
+      emissiveIntensity={0.15}
     />
   ) : (
     <meshStandardMaterial
       color={data.color}
-      metalness={0.1}
+      metalness={0.15}
       roughness={0.8}
+      emissive={data.color}
+      emissiveIntensity={0.1}
     />
   );
 
@@ -120,9 +148,20 @@ export default function Planet({
       {/* Planet rings (if applicable) */}
       {data.hasRings && <Rings radius={data.size} />}
 
-      {/* Slight atmospheric glow for some planets */}
-      <mesh>
-        <sphereGeometry args={[data.size + 0.5, 32, 32]} />
+      {/* Atmospheric layer */}
+      <mesh ref={atmosphereRef}>
+        <sphereGeometry args={[data.size + 0.4, 32, 32]} />
+        <meshBasicMaterial
+          color={data.color}
+          transparent
+          opacity={0.12}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Outer glow for atmospheric effect */}
+      <mesh ref={glowRef}>
+        <sphereGeometry args={[data.size + 1.2, 32, 32]} />
         <meshBasicMaterial
           color={data.color}
           transparent
@@ -131,12 +170,43 @@ export default function Planet({
         />
       </mesh>
 
-      {/* Light interaction */}
+      {/* Additional subtle glow layer */}
+      <mesh>
+        <sphereGeometry args={[data.size + 2, 16, 16]} />
+        <meshBasicMaterial
+          color={data.color}
+          transparent
+          opacity={0.05}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Light point source at planet center for local illumination */}
       <pointLight
         position={[0, 0, 0]}
-        intensity={0.3}
-        distance={data.distance * 2}
+        intensity={0.4}
+        distance={data.distance * 1.5}
+        color={data.color}
       />
+
+      {/* Project satellites orbiting the planet */}
+      {projects.length > 0 && isSelected && (
+        <group>
+          {projects.map((project, index) => (
+            <ProjectSatellite
+              key={project.id}
+              planetId={data.id as PlanetId}
+              projectIndex={index}
+              totalProjects={projects.length}
+              planetDistance={data.distance}
+              planetSize={data.size}
+              isSelected={selectedProject === project.id}
+              onSelect={() => onProjectSelect?.(project.id)}
+              onDeselect={() => onProjectDeselect?.()}
+            />
+          ))}
+        </group>
+      )}
     </group>
   );
 }
