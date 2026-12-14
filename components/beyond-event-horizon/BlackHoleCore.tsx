@@ -1,8 +1,11 @@
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+
 import { useFrame } from "@react-three/fiber";
+
 import * as THREE from "three";
+
 import {
   eventHorizonVertexShader,
   eventHorizonFragmentShader,
@@ -11,6 +14,7 @@ import {
   photonRingVertexShader,
   photonRingFragmentShader,
 } from "./shaders";
+
 import { blackHoleConfig } from "@/data/beyond-event-horizon";
 
 interface BlackHoleCoreProps {
@@ -19,149 +23,253 @@ interface BlackHoleCoreProps {
   lensIntensity: number;
 }
 
-export function EventHorizon({ time, power }: BlackHoleCoreProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const materialRef = useRef<THREE.ShaderMaterial | null>(null);
 
-  useMemo(() => {
-    const mat = new THREE.ShaderMaterial({
+// ============================================
+// EVENT HORIZON
+// ============================================
+
+export function EventHorizon({
+  power,
+  lensIntensity,
+}: BlackHoleCoreProps) {
+  const material = useMemo(() => {
+    return new THREE.ShaderMaterial({
       uniforms: {
-        uTime: { value: time },
+        uTime: { value: 0 },
+        uPower: { value: power },
+        uLensIntensity: { value: lensIntensity },
       },
+
       vertexShader: eventHorizonVertexShader,
       fragmentShader: eventHorizonFragmentShader,
-      transparent: true,
-      depthWrite: false,
+
+      transparent: false,
+      depthWrite: true,
+      depthTest: true,
+
+      side: THREE.FrontSide,
+
+      toneMapped: false,
     });
-    materialRef.current = mat;
   }, []);
 
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
+
   useFrame(({ clock }) => {
-    if (materialRef.current?.uniforms) {
-      materialRef.current.uniforms.uTime.value = clock.getElapsedTime();
-    }
+    material.uniforms.uTime.value =
+      clock.getElapsedTime();
+
+    material.uniforms.uPower.value = power;
+
+    material.uniforms.uLensIntensity.value =
+      lensIntensity;
   });
 
   return (
-    <mesh ref={meshRef}>
-      <sphereGeometry args={[blackHoleConfig.eventHorizonRadius, 64, 64]} />
-      <shaderMaterial
-        uniforms={materialRef.current?.uniforms}
-        vertexShader={eventHorizonVertexShader}
-        fragmentShader={eventHorizonFragmentShader}
-        transparent
-        depthWrite={false}
-      />
-    </mesh>
-  );
-}
-
-export function AccretionDisk({ time, power }: BlackHoleCoreProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const materialRef = useRef<THREE.ShaderMaterial | null>(null);
-
-  useMemo(() => {
-    const mat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: { value: time },
-        uRotation: { value: 0 },
-        uPower: { value: power },
-      },
-      vertexShader: accretionDiskVertexShader,
-      fragmentShader: accretionDiskFragmentShader,
-      transparent: true,
-      side: THREE.DoubleSide,
-    });
-    materialRef.current = mat;
-  }, []);
-
-  useFrame(({ clock }) => {
-    if (meshRef.current && materialRef.current?.uniforms) {
-      meshRef.current.rotation.z += blackHoleConfig.rotationSpeed * 0.016;
-      materialRef.current.uniforms.uTime.value = clock.getElapsedTime();
-      materialRef.current.uniforms.uRotation.value = meshRef.current.rotation.z;
-      materialRef.current.uniforms.uPower.value = power;
-    }
-  });
-
-  return (
-    <mesh ref={meshRef} position={[0, 0, 0]}>
-      <cylinderGeometry
+    <mesh renderOrder={1}>
+      <sphereGeometry
         args={[
-          blackHoleConfig.accretionDiskOuterRadius,
-          blackHoleConfig.accretionDiskOuterRadius,
-          blackHoleConfig.accretionDiskThickness,
-          128,
-          8,
+          blackHoleConfig.eventHorizonRadius,
+          96,
+          96,
         ]}
       />
-      <shaderMaterial
-        uniforms={materialRef.current?.uniforms}
-        vertexShader={accretionDiskVertexShader}
-        fragmentShader={accretionDiskFragmentShader}
-        transparent
-        side={THREE.DoubleSide}
+
+      <primitive
+        object={material}
+        attach="material"
       />
     </mesh>
   );
 }
 
-export function PhotonRing({ time, power }: BlackHoleCoreProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const materialRef = useRef<THREE.ShaderMaterial | null>(null);
 
-  useMemo(() => {
-    const mat = new THREE.ShaderMaterial({
+// ============================================
+// ACCRETION DISK
+// ============================================
+
+export function AccretionDisk({
+  power,
+}: BlackHoleCoreProps) {
+  const meshRef = useRef<THREE.Mesh>(null);
+
+  const material = useMemo(() => {
+    return new THREE.ShaderMaterial({
       uniforms: {
-        uTime: { value: time },
+        uTime: { value: 0 },
         uPower: { value: power },
+
+        uInnerRadius: {
+          value: blackHoleConfig.accretionDiskInnerRadius,
+        },
+
+        uOuterRadius: {
+          value: blackHoleConfig.accretionDiskOuterRadius,
+        },
       },
-      vertexShader: photonRingVertexShader,
-      fragmentShader: photonRingFragmentShader,
+
+      vertexShader: accretionDiskVertexShader,
+      fragmentShader: accretionDiskFragmentShader,
+
       transparent: true,
-      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      depthTest: true,
+
+      side: THREE.DoubleSide,
+
+      blending: THREE.NormalBlending,
+
+      toneMapped: false,
     });
-    materialRef.current = mat;
   }, []);
 
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
+
   useFrame(({ clock }) => {
-    if (materialRef.current?.uniforms) {
-      materialRef.current.uniforms.uTime.value = clock.getElapsedTime();
+    const elapsed = clock.getElapsedTime();
+
+    material.uniforms.uTime.value = elapsed;
+
+    material.uniforms.uPower.value = power;
+
+    if (meshRef.current) {
+      meshRef.current.rotation.z =
+        elapsed * blackHoleConfig.rotationSpeed;
     }
   });
 
   return (
-    <mesh ref={meshRef}>
+    <mesh
+      ref={meshRef}
+      renderOrder={2}
+    >
+      <ringGeometry
+        args={[
+          blackHoleConfig.accretionDiskInnerRadius,
+          blackHoleConfig.accretionDiskOuterRadius,
+          256,
+          48,
+        ]}
+      />
+
+      <primitive
+        object={material}
+        attach="material"
+      />
+    </mesh>
+  );
+}
+
+
+// ============================================
+// PHOTON RING
+// ============================================
+
+export function PhotonRing({
+  power,
+}: BlackHoleCoreProps) {
+  const meshRef = useRef<THREE.Mesh>(null);
+
+  const material = useMemo(() => {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPower: { value: power },
+      },
+
+      vertexShader: photonRingVertexShader,
+      fragmentShader: photonRingFragmentShader,
+
+      transparent: true,
+      depthWrite: false,
+
+      side: THREE.DoubleSide,
+
+      blending: THREE.AdditiveBlending,
+
+      toneMapped: false,
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      material.dispose();
+    };
+  }, [material]);
+
+  useFrame(({ clock }) => {
+    const elapsed = clock.getElapsedTime();
+
+    material.uniforms.uTime.value = elapsed;
+    material.uniforms.uPower.value = power;
+
+    if (meshRef.current) {
+      meshRef.current.rotation.z = elapsed * 0.035;
+    }
+  });
+
+  return (
+    <mesh
+      ref={meshRef}
+      renderOrder={3}
+    >
       <torusGeometry
         args={[
           blackHoleConfig.photonRingRadius,
-          blackHoleConfig.photonRingThickness,
-          32,
-          128,
+          Math.min(
+            blackHoleConfig.photonRingThickness,
+            0.035
+          ),
+          20,
+          192,
         ]}
       />
-      <shaderMaterial
-        uniforms={materialRef.current?.uniforms}
-        vertexShader={photonRingVertexShader}
-        fragmentShader={photonRingFragmentShader}
-        transparent
-        blending={THREE.AdditiveBlending}
+
+      <primitive
+        object={material}
+        attach="material"
       />
     </mesh>
   );
 }
 
-export function BlackHoleCore({ time = 0, power = 1, lensIntensity = 1 }: BlackHoleCoreProps) {
+
+// ============================================
+// UNIFIED BLACK HOLE CORE
+// ============================================
+
+export function BlackHoleCore({
+  time = 0,
+  power = 1,
+  lensIntensity = 1,
+}: BlackHoleCoreProps) {
   return (
-    <group>
-      {/* Event Horizon - Deep black center */}
-      <EventHorizon time={time} power={power} lensIntensity={lensIntensity} />
+    <group rotation={[-0.24, 0, 0]}>
+      <EventHorizon
+        time={time}
+        power={power}
+        lensIntensity={lensIntensity}
+      />
 
-      {/* Photon Ring - Bright inner structure */}
-      <PhotonRing time={time} power={power} lensIntensity={lensIntensity} />
+      <PhotonRing
+        time={time}
+        power={power}
+        lensIntensity={lensIntensity}
+      />
 
-      {/* Accretion Disk - Main rotating disk */}
-      <AccretionDisk time={time} power={power} lensIntensity={lensIntensity} />
+      <AccretionDisk
+        time={time}
+        power={power}
+        lensIntensity={lensIntensity}
+      />
     </group>
   );
 }
