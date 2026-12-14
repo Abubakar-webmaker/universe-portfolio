@@ -2,49 +2,90 @@
 
 import { useCallback, useRef, useState } from "react";
 import SolarSystemScene from "./SolarSystemScene";
-import SolarSystemJourney from "./SolarSystemJourney";
+import SolarSystemJourney, { cameraTargets } from "./SolarSystemJourney";
+import ProjectDossier from "./ProjectDossier";
 import { CameraController, type CameraTarget } from "./CameraController";
+import { type PlanetId } from "@/data/projects";
 
 export default function ProjectsExperience() {
-  const [selectedPlanet, setSelectedPlanet] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
+  const [selectedPlanet, setSelectedPlanet] = useState<PlanetId | null>(null);
+  const [isDossierOpen, setIsDossierOpen] = useState(false);
   const cameraControllerRef = useRef<CameraController | null>(null);
 
+  /**
+   * Called when camera is ready - store reference
+   */
   const handleCameraReady = useCallback((controller: CameraController) => {
     cameraControllerRef.current = controller;
   }, []);
 
+  /**
+   * Handle camera animation requests from scroll journey
+   */
   const handleCameraUpdate = useCallback((target: CameraTarget) => {
     if (cameraControllerRef.current) {
       cameraControllerRef.current.animateTo(target);
     }
   }, []);
 
-  const handlePlanetSelect = useCallback((planetId: string) => {
-    setSelectedPlanet(planetId);
-    setSelectedProject(null);
+  /**
+   * Handle planet selection - animate camera to that planet
+   */
+  const handleCameraRequest = useCallback((planetId: string) => {
+    setSelectedPlanet(planetId as PlanetId);
+    if (cameraControllerRef.current && cameraTargets[planetId]) {
+      const target = cameraTargets[planetId];
+      cameraControllerRef.current.animateTo({
+        ...target,
+        duration: 1.8,
+        ease: "power2.inOut",
+      });
+    }
   }, []);
 
-  const handlePlanetDeselect = useCallback(() => {
-    setSelectedPlanet(null);
-    setSelectedProject(null);
-  }, []);
-
+  /**
+   * Handle project selection - open dossier
+   */
   const handleProjectSelect = useCallback((projectId: string) => {
     setSelectedProject(projectId);
+    setIsDossierOpen(true);
+  }, []);
+
+  /**
+   * Handle project deselection
+   */
+  const handleProjectDeselect = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
+
+  /**
+   * Handle dossier close
+   */
+  const handleDossierClose = useCallback(() => {
+    setIsDossierOpen(false);
+    // Keep project selected for 300ms animation
+    setTimeout(() => {
+      setSelectedProject(null);
+    }, 300);
   }, []);
 
   return (
     <main className="projects-experience">
       {/* 3D Solar System scene */}
       <div className="projects-space">
-        <SolarSystemScene onCameraUpdate={handleCameraReady} />
+        <SolarSystemScene
+          onCameraUpdate={handleCameraReady}
+          onProjectSelect={handleProjectSelect}
+          onProjectDeselect={handleProjectDeselect}
+          selectedProject={selectedProject}
+        />
       </div>
 
       {/* Scroll-driven camera journey */}
       <SolarSystemJourney onCameraUpdate={handleCameraUpdate} />
 
-      {/* Scroll journey and journey markers */}
+      {/* Scroll story sections for journey markers */}
       <div id="projects-story" className="projects-story">
         {/* Solar System overview section */}
         <section className="story-section projects-overview-section">
@@ -135,15 +176,19 @@ export default function ProjectsExperience() {
         </section>
       </div>
 
-      {/* HUD and interface - will be populated in Phase 5 */}
+      {/* Project Dossier Panel */}
+      {selectedProject && selectedPlanet && (
+        <ProjectDossier
+          projectId={selectedProject}
+          planetId={selectedPlanet}
+          isOpen={isDossierOpen}
+          onClose={handleDossierClose}
+        />
+      )}
+
+      {/* HUD and interface */}
       <div className="projects-hud" aria-live="polite">
-        {selectedPlanet && (
-          <div className="projects-hud-content">
-            <div className="planet-info">
-              <span>PLANET: {selectedPlanet.toUpperCase()}</span>
-            </div>
-          </div>
-        )}
+        {/* HUD content will be populated later */}
       </div>
     </main>
   );
