@@ -7,6 +7,7 @@ import Sun from "./Sun";
 import Planet from "./Planet";
 import PlanetOrbit from "./PlanetOrbit";
 import StarField from "./StarField";
+import { cameraTargets } from "./SolarSystemJourney";
 
 export interface PlanetData {
   id: string;
@@ -105,14 +106,23 @@ export interface SolarSystemHandle {
   selectPlanet: (planetId: string) => void;
   deselectPlanet: () => void;
   cameraToOverview: () => void;
-  cameraTowardsObject: (target: THREE.Object3D, distance: number) => void;
 }
 
 interface SolarSystemProps {
   onPlanetSelect?: (planetId: string) => void;
+  onCameraRequest?: (target: string) => void;
+  onProjectSelect?: (projectId: string) => void;
+  onProjectDeselect?: () => void;
+  selectedProject?: string | null;
 }
 
-export default function SolarSystem({ onPlanetSelect }: SolarSystemProps) {
+export default function SolarSystem({
+  onPlanetSelect,
+  onCameraRequest,
+  onProjectSelect,
+  onProjectDeselect,
+  selectedProject,
+}: SolarSystemProps) {
   const groupRef = useRef<THREE.Group>(null);
   const planetsRef = useRef<Map<string, PlanetRef>>(new Map());
   const [selectedPlanet, setSelectedPlanet] = useState<string | null>(null);
@@ -126,17 +136,27 @@ export default function SolarSystem({ onPlanetSelect }: SolarSystemProps) {
     []
   );
 
-  // Handle planet selection
-  const selectPlanet = useCallback((planetId: string) => {
-    setSelectedPlanet(planetId);
-    onPlanetSelect?.(planetId);
-  }, [onPlanetSelect]);
+  // Handle planet selection with camera animation
+  const selectPlanet = useCallback(
+    (planetId: string) => {
+      setSelectedPlanet(planetId);
+      onPlanetSelect?.(planetId);
+      
+      // Request camera animation to this planet
+      if (cameraTargets[planetId]) {
+        onCameraRequest?.(planetId);
+      }
+    },
+    [onPlanetSelect, onCameraRequest]
+  );
 
   const deselectPlanet = useCallback(() => {
     setSelectedPlanet(null);
-  }, []);
+    // Return to overview
+    onCameraRequest?.("overview");
+  }, [onCameraRequest]);
 
-  // Animation loop
+  // Animation loop for orbital mechanics
   useFrame(() => {
     if (groupRef.current) {
       // Slight rotation of entire solar system for visual interest
@@ -171,12 +191,13 @@ export default function SolarSystem({ onPlanetSelect }: SolarSystemProps) {
           {/* Planet */}
           <Planet
             data={planet}
-            onRegisterRef={(ref) =>
-              registerPlanetRef(planet.id, ref, 0)
-            }
+            onRegisterRef={(ref) => registerPlanetRef(planet.id, ref, 0)}
             isSelected={selectedPlanet === planet.id}
             onSelect={() => selectPlanet(planet.id)}
             onDeselect={() => deselectPlanet()}
+            onProjectSelect={onProjectSelect}
+            onProjectDeselect={onProjectDeselect}
+            selectedProject={selectedProject}
           />
         </group>
       ))}
