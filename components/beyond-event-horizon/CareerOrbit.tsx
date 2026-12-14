@@ -8,6 +8,7 @@ import { careerMilestones } from "@/data/beyond-event-horizon";
 interface CareerOrbitProps {
   isActive: boolean;
   opacity: number;
+  onSelectMilestone?: (index: number) => void;
 }
 
 function CareerMilestoneNode({
@@ -34,7 +35,8 @@ function CareerMilestoneNode({
       );
 
       if (glowRef.current) {
-        glowRef.current.material.opacity = isSelected ? 0.8 : 0.4;
+        const material = glowRef.current.material as THREE.MeshBasicMaterial;
+        material.opacity = isSelected ? 0.8 : 0.4;
       }
     }
   });
@@ -75,7 +77,7 @@ function CareerMilestoneNode({
   );
 }
 
-export function CareerOrbit({ isActive, opacity }: CareerOrbitProps) {
+export function CareerOrbit({ isActive, opacity, onSelectMilestone }: CareerOrbitProps) {
   const groupRef = useRef<THREE.Group>(null);
   const lineRef = useRef<THREE.LineSegments>(null);
   const [selectedMilestone, setSelectedMilestone] = useState<number | null>(null);
