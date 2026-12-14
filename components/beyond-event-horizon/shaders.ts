@@ -1,194 +1,374 @@
-/**
- * GLSL Shaders for Black Hole Visualization
- */
+// ============================================
+// BEYOND THE EVENT HORIZON
+// Black Hole Shader System
+// ============================================
 
-// ==================== EVENT HORIZON ====================
+// --------------------------------------------
+// EVENT HORIZON
+// --------------------------------------------
 
 export const eventHorizonVertexShader = `
-  varying vec3 vPosition;
-  varying float vDepth;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
 
   void main() {
-    vPosition = position;
-    vDepth = gl_Position.z;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 viewPosition =
+      modelViewMatrix * vec4(position, 1.0);
+
+    vViewPosition = -viewPosition.xyz;
+
+    vViewNormal = normalize(
+      normalMatrix * normal
+    );
+
+    gl_Position =
+      projectionMatrix * viewPosition;
   }
 `;
 
 export const eventHorizonFragmentShader = `
-  varying vec3 vPosition;
-  varying float vDepth;
+  uniform float uTime;
+  uniform float uPower;
+  uniform float uLensIntensity;
+
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
 
   void main() {
-    // Deep black with subtle horizon glow
-    float distFromCenter = length(vPosition.xy);
-    float glow = smoothstep(1.1, 0.95, distFromCenter) * 0.15;
-    
-    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-    gl_FragColor.rgb += glow * vec3(0.1, 0.05, 0.0);
+    vec3 normal = normalize(vViewNormal);
+    vec3 viewDirection = normalize(vViewPosition);
+
+    float fresnel = 1.0 - max(
+      dot(normal, viewDirection),
+      0.0
+    );
+
+    float rim = pow(fresnel, 3.2);
+
+    float pulse =
+      0.92 + 0.08 * sin(uTime * 0.8);
+
+    vec3 rimColor = mix(
+      vec3(1.0, 0.19, 0.045),
+      vec3(1.0, 0.72, 0.43),
+      smoothstep(0.35, 0.95, rim)
+    );
+
+    vec3 color =
+      rimColor *
+      rim *
+      0.20 *
+      uPower *
+      pulse *
+      uLensIntensity;
+
+    // The center remains completely dark.
+    gl_FragColor = vec4(color, 1.0);
   }
 `;
 
-// ==================== ACCRETION DISK ====================
+
+// --------------------------------------------
+// ACCRETION DISK
+// --------------------------------------------
 
 export const accretionDiskVertexShader = `
   uniform float uTime;
-  uniform float uRotation;
-  
-  varying vec3 vPosition;
+
   varying vec2 vUv;
-  varying float vHeight;
-  varying vec3 vNormal;
+  varying float vRadius;
+  varying float vAngle;
 
   void main() {
-    vPosition = position;
-    vUv = uv;
-    vHeight = position.z;
-    vNormal = normalize(normalMatrix * normal);
+    vec3 displaced = position;
 
-    vec3 rotatedPos = position;
-    // Apply rotation
-    float angle = uRotation + length(position.xy) * 2.0;
-    float c = cos(angle);
-    float s = sin(angle);
-    rotatedPos.xy = vec2(
-      position.x * c - position.y * s,
-      position.x * s + position.y * c
+    float radius = length(position.xy);
+
+    float angle = atan(
+      position.y,
+      position.x
     );
 
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(rotatedPos, 1.0);
+    float radialWave =
+      sin(angle * 5.0 - uTime * 1.4 + radius * 2.5)
+      * 0.025;
+
+    float turbulentWave =
+      sin(angle * 11.0 + uTime * 0.9 + radius * 5.0)
+      * 0.012;
+
+    // Subtle 3D deformation.
+    displaced.z += radialWave + turbulentWave;
+
+    vUv = uv;
+    vRadius = radius;
+    vAngle = angle;
+
+    gl_Position =
+      projectionMatrix *
+      modelViewMatrix *
+      vec4(displaced, 1.0);
   }
 `;
 
 export const accretionDiskFragmentShader = `
   uniform float uTime;
   uniform float uPower;
-  
-  varying vec3 vPosition;
+  uniform float uInnerRadius;
+  uniform float uOuterRadius;
+
   varying vec2 vUv;
-  varying float vHeight;
-  varying vec3 vNormal;
+  varying float vRadius;
+  varying float vAngle;
 
-  // Simplex-like noise function
+  float hash21(vec2 p) {
+    return fract(
+      sin(dot(p, vec2(127.1, 311.7)))
+      * 43758.5453123
+    );
+  }
+
   float noise(vec2 p) {
-    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+
+    f = f * f * (3.0 - 2.0 * f);
+
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+
+    return mix(
+      mix(a, b, f.x),
+      mix(c, d, f.x),
+      f.y
+    );
   }
 
-  void main() {
-    float r = length(vPosition.xy);
-    float diskDistance = (r - 1.5) / 2.5;
-    
-    // Normalize from inner to outer radius
-    float normalizedR = clamp(diskDistance, 0.0, 1.0);
-    
-    // Create bands of color
-    float band = mod(normalizedR * 8.0 + uTime * 0.3, 1.0);
-    band = smoothstep(0.3, 0.7, band);
-    
-    // Add turbulence
-    float turb = noise(vUv * 5.0 + uTime * 0.1) * 0.3;
-    band += turb;
-    
-    // Color gradient: orange -> amber -> white -> blue-white
-    vec3 color = vec3(0.0);
-    if (normalizedR < 0.33) {
-      // Inner orange region
-      color = mix(vec3(1.0, 0.27, 0.0), vec3(1.0, 0.65, 0.0), normalizedR * 3.0);
-    } else if (normalizedR < 0.66) {
-      // Middle amber region
-      color = mix(vec3(1.0, 0.65, 0.0), vec3(1.0, 1.0, 0.0), (normalizedR - 0.33) * 3.0);
-    } else {
-      // Outer white-blue region
-      color = mix(vec3(1.0, 1.0, 0.0), vec3(0.88, 0.94, 1.0), (normalizedR - 0.66) * 3.0);
+  float fbm(vec2 p) {
+    float value = 0.0;
+    float amplitude = 0.5;
+
+    for (int i = 0; i < 4; i++) {
+      value += noise(p) * amplitude;
+      p *= 2.0;
+      amplitude *= 0.5;
     }
-    
-    // Add height variation for depth
-    float heightEffect = smoothstep(-0.15, 0.15, vHeight) * 0.5 + 0.5;
-    color *= heightEffect;
-    
-    // Brightness modulation
-    float brightness = band * uPower + 0.4;
-    
-    gl_FragColor = vec4(color * brightness, 1.0);
+
+    return value;
   }
-`;
-
-// ==================== GRAVITATIONAL LENSING ====================
-
-export const lensedStarVertexShader = `
-  uniform float uTime;
-  uniform float uLensIntensity;
-  
-  varying vec3 vPosition;
-  varying float vLensEffect;
 
   void main() {
-    vPosition = position;
-    
-    // Calculate distance from origin
-    float distFromCenter = length(position.xy);
-    float angle = atan(position.y, position.x);
-    
-    // Apply gravitational lensing distortion
-    float lensAmount = uLensIntensity / (distFromCenter * distFromCenter + 0.1);
-    vec2 offset = normalize(position.xy) * lensAmount * 0.5;
-    
-    vec3 lensedPos = position + vec3(offset, 0.0);
-    vLensEffect = smoothstep(0.0, 2.0, distFromCenter);
-    
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(lensedPos, 1.0);
-  }
-`;
+    float radial = clamp(
+      (vRadius - uInnerRadius) /
+      (uOuterRadius - uInnerRadius),
+      0.0,
+      1.0
+    );
 
-export const lensedStarFragmentShader = `
-  varying vec3 vPosition;
-  varying float vLensEffect;
+    // Flowing turbulent matter.
+    vec2 flowCoordinates = vec2(
+      vAngle * 3.5 - uTime * 0.85,
+      radial * 24.0 - uTime * 0.22
+    );
 
-  void main() {
-    float brightness = 0.8 + 0.2 * sin(length(vPosition) * 20.0);
+    float turbulence = fbm(flowCoordinates);
+
+    float filament = smoothstep(
+      0.39,
+      0.78,
+      turbulence
+    );
+
+    // Natural thermal color gradient.
+    vec3 innerColor = vec3(
+      1.0, 0.94, 0.78
+    );
+
+    vec3 middleColor = vec3(
+      1.0, 0.38, 0.075
+    );
+
+    vec3 outerColor = vec3(
+      0.43, 0.045, 0.012
+    );
+
+    vec3 color = mix(
+      innerColor,
+      middleColor,
+      smoothstep(0.0, 0.40, radial)
+    );
+
+    color = mix(
+      color,
+      outerColor,
+      smoothstep(0.42, 1.0, radial)
+    );
+
+    // Orbital brightness variation.
+    float dopplerEffect =
+      0.78 + 0.22 * cos(vAngle - 0.55);
+
+    float brightness =
+      (0.72 + turbulence * 0.72)
+      * dopplerEffect
+      * uPower;
+
+    color *= brightness;
+
+    // Hot material filaments.
+    color +=
+      vec3(0.22, 0.075, 0.018)
+      * filament;
+
+    // Fade the inner and outer boundaries.
+    float radialFade =
+      smoothstep(0.0, 0.055, radial) *
+      (1.0 - smoothstep(0.84, 1.0, radial));
+
+    float alpha =
+      radialFade *
+      (0.52 + turbulence * 0.38);
+
     gl_FragColor = vec4(
-      vec3(brightness),
-      brightness * vLensEffect
+      color,
+      alpha
     );
   }
 `;
 
-// ==================== PHOTON RING ====================
+
+// --------------------------------------------
+// PHOTON RING
+// --------------------------------------------
 
 export const photonRingVertexShader = `
-  uniform float uTime;
-  uniform float uPower;
-  
-  varying vec3 vPosition;
   varying vec2 vUv;
-  varying float vDistance;
 
   void main() {
-    vPosition = position;
     vUv = uv;
-    vDistance = length(position.xy);
-    
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+
+    gl_Position =
+      projectionMatrix *
+      modelViewMatrix *
+      vec4(position, 1.0);
   }
 `;
 
 export const photonRingFragmentShader = `
   uniform float uTime;
   uniform float uPower;
-  
-  varying vec3 vPosition;
+
   varying vec2 vUv;
-  varying float vDistance;
 
   void main() {
-    float ring = smoothstep(1.35, 1.25, vDistance) * smoothstep(1.25, 1.35, vDistance - 0.08);
-    
-    // Pulsing effect
-    float pulse = sin(uTime * 2.0) * 0.5 + 0.5;
-    ring *= (pulse * 0.5 + 0.5);
-    
-    vec3 color = vec3(1.0, 1.0, 0.8) * uPower;
-    
-    gl_FragColor = vec4(color, ring);
+    float pulse =
+      0.88 +
+      0.12 * sin(uTime * 1.8 + vUv.x * 6.2831);
+
+    vec3 warmColor = vec3(
+      1.0, 0.78, 0.52
+    );
+
+    vec3 hotColor = vec3(
+      1.0, 0.36, 0.10
+    );
+
+    vec3 color = mix(
+      warmColor,
+      hotColor,
+      0.5 + 0.5 * sin(vUv.x * 12.56)
+    );
+
+    gl_FragColor = vec4(
+      color * pulse * uPower,
+      0.72
+    );
+  }
+`;
+
+
+// --------------------------------------------
+// GRAVITATIONAL STAR DISTORTION
+// --------------------------------------------
+
+export const lensedStarVertexShader = `
+  uniform float uTime;
+  uniform float uLensIntensity;
+
+  varying float vLensEffect;
+  varying float vBrightness;
+
+  void main() {
+    vec3 distortedPosition = position;
+
+    float radius = length(position.xy);
+
+    vec2 direction = normalize(
+      position.xy + vec2(0.0001)
+    );
+
+    float lensAmount =
+      uLensIntensity *
+      0.18 /
+      (radius * 0.28 + 0.6);
+
+    // Approximate distortion of background star positions.
+    distortedPosition.xy +=
+      direction * lensAmount;
+
+    vLensEffect = smoothstep(
+      2.0,
+      35.0,
+      radius
+    );
+
+    vBrightness =
+      0.82 +
+      0.18 * sin(uTime * 1.3 + radius);
+
+    vec4 viewPosition =
+      modelViewMatrix *
+      vec4(distortedPosition, 1.0);
+
+    gl_PointSize =
+      1.5 +
+      1.2 * (1.0 - smoothstep(
+        10.0,
+        80.0,
+        length(position)
+      ));
+
+    gl_Position =
+      projectionMatrix * viewPosition;
+  }
+`;
+
+export const lensedStarFragmentShader = `
+  varying float vLensEffect;
+  varying float vBrightness;
+
+  void main() {
+    vec2 point = gl_PointCoord - 0.5;
+
+    float distanceFromCenter = length(point);
+
+    float pointShape =
+      1.0 - smoothstep(
+        0.12,
+        0.48,
+        distanceFromCenter
+      );
+
+    float alpha =
+      pointShape *
+      vLensEffect *
+      vBrightness;
+
+    gl_FragColor = vec4(
+      vec3(vBrightness),
+      alpha
+    );
   }
 `;
