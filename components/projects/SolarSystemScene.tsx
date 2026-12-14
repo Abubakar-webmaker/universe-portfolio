@@ -2,6 +2,7 @@
 
 import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState, useCallback } from "react";
+import * as THREE from "three";
 import SolarSystem from "./SolarSystem";
 import { CameraController, type CameraTarget } from "./CameraController";
 
@@ -27,10 +28,60 @@ function CameraManager({
   return null;
 }
 
+function Lighting() {
+  const { scene } = useThree();
+
+  useEffect(() => {
+    // Set scene background to deep space
+    scene.background = new THREE.Color(0x010203);
+    scene.fog = new THREE.Fog(0x010203, 5000, 15000);
+  }, [scene]);
+
+  return (
+    <>
+      {/* Ambient light for base illumination */}
+      <ambientLight intensity={0.25} color={0xffffff} />
+
+      {/* Primary sun light */}
+      <pointLight
+        position={[0, 50, 0]}
+        intensity={2}
+        distance={15000}
+        color={0xffaa00}
+      />
+
+      {/* Fill light from behind */}
+      <pointLight
+        position={[-200, -100, -300]}
+        intensity={0.8}
+        distance={12000}
+        color={0x4a90e2}
+      />
+
+      {/* Top light for realism */}
+      <pointLight
+        position={[0, 300, 200]}
+        intensity={0.5}
+        distance={8000}
+        color={0xffffff}
+      />
+
+      {/* Hemispherical light for natural feel */}
+      <hemisphereLight intensity={0.3} groundColor={0x000000} />
+    </>
+  );
+}
+
 export default function SolarSystemScene({
   onCameraUpdate,
+  onProjectSelect,
+  onProjectDeselect,
+  selectedProject,
 }: {
   onCameraUpdate?: (controller: CameraController) => void;
+  onProjectSelect?: (projectId: string) => void;
+  onProjectDeselect?: () => void;
+  selectedProject?: string | null;
 }) {
   const [dpr, setDpr] = useState(1);
   const controllerRef = useRef<CameraController | null>(null);
@@ -65,20 +116,26 @@ export default function SolarSystemScene({
         gl={{
           antialias: true,
           powerPreference: "high-performance",
-          pixelRatio: dpr,
+          alpha: false,
+          stencil: false,
+          depth: true,
         }}
         style={{ pointerEvents: "auto" }}
       >
         {/* Camera Controller */}
         <CameraManager onCameraReady={handleCameraReady} />
 
-        {/* Lighting */}
-        <ambientLight intensity={0.3} />
-        <pointLight position={[0, 0, 0]} intensity={2} distance={10000} />
+        {/* Lighting system */}
+        <Lighting />
 
         {/* Solar System */}
         <Suspense fallback={null}>
-          <SolarSystem />
+          <SolarSystem
+            onCameraRequest={handleCameraReady}
+            onProjectSelect={onProjectSelect}
+            onProjectDeselect={onProjectDeselect}
+            selectedProject={selectedProject}
+          />
         </Suspense>
       </Canvas>
     </div>
