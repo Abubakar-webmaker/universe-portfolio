@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/dist/ScrollTrigger";
+import { planets } from "@/data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,57 +11,71 @@ interface CameraTarget {
   position: [number, number, number];
   lookAt: [number, number, number];
   fov?: number;
+  duration?: number;
 }
 
 interface SolarSystemJourneyProps {
   onCameraUpdate?: (target: CameraTarget) => void;
 }
 
+/**
+ * Professional camera targets for each planet
+ * Positioned to show each planet prominently with its orbital region
+ */
 export const cameraTargets: Record<string, CameraTarget> = {
   overview: {
-    position: [0, 150, 200],
+    position: [0, 160, 240],
     lookAt: [0, 0, 0],
-    fov: 50,
+    fov: 48,
+    duration: 2.5,
   },
   mercury: {
-    position: [100, 50, 80],
+    position: [120, 60, 90],
     lookAt: [60, 0, 0],
-    fov: 45,
+    fov: 42,
+    duration: 2,
   },
   venus: {
-    position: [150, 60, 100],
+    position: [170, 70, 110],
     lookAt: [110, 0, 0],
-    fov: 45,
+    fov: 42,
+    duration: 2,
   },
   earth: {
-    position: [200, 70, 120],
+    position: [220, 85, 140],
     lookAt: [160, 0, 0],
-    fov: 45,
+    fov: 42,
+    duration: 2,
   },
   mars: {
-    position: [250, 80, 140],
+    position: [280, 95, 160],
     lookAt: [210, 0, 0],
-    fov: 45,
+    fov: 42,
+    duration: 2,
   },
   jupiter: {
-    position: [350, 100, 180],
+    position: [400, 120, 210],
     lookAt: [310, 0, 0],
-    fov: 50,
+    fov: 44,
+    duration: 2.5,
   },
   saturn: {
-    position: [450, 120, 200],
+    position: [500, 140, 240],
     lookAt: [400, 0, 0],
-    fov: 50,
+    fov: 44,
+    duration: 2.5,
   },
   uranus: {
-    position: [530, 130, 220],
+    position: [580, 150, 260],
     lookAt: [480, 0, 0],
-    fov: 50,
+    fov: 45,
+    duration: 2.5,
   },
   neptune: {
-    position: [600, 140, 240],
+    position: [650, 160, 280],
     lookAt: [550, 0, 0],
-    fov: 50,
+    fov: 45,
+    duration: 2.5,
   },
 };
 
@@ -81,6 +96,7 @@ export default function SolarSystemJourney({
   onCameraUpdate,
 }: SolarSystemJourneyProps) {
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const scrollProgressRef = useRef(0);
 
   useEffect(() => {
     // Create scroll-driven animation timeline
@@ -90,8 +106,11 @@ export default function SolarSystemJourney({
           trigger: "#projects-story",
           start: "top top",
           end: "bottom bottom",
-          scrub: 1.2, // Smooth scrubbing
+          scrub: 1.3, // Smooth, responsive scrubbing
           markers: false, // Set to true for debugging
+          onUpdate: (self) => {
+            scrollProgressRef.current = self.progress;
+          },
         },
       });
 
@@ -99,13 +118,12 @@ export default function SolarSystemJourney({
 
       // Calculate section-based progress
       const sections = journeySequence.length;
-      let currentSection = 0;
 
       // Add camera transitions for each planet
       journeySequence.forEach((planetId, index) => {
         const target = cameraTargets[planetId];
-        
-        // Animate to this planet
+
+        // Smooth interpolation between camera positions
         timeline.to(
           {},
           {
@@ -113,19 +131,20 @@ export default function SolarSystemJourney({
             onUpdate: () => {
               onCameraUpdate?.(target);
             },
-            ease: "power2.inOut",
+            ease: "power1.inOut",
           },
           index * (100 / sections) + "%"
         );
 
-        // Hold at this planet view
+        // Hold at this planet view for better viewing
         timeline.to(
           {},
           {
-            duration: 0.5,
+            duration: 0.8,
             onUpdate: () => {
               onCameraUpdate?.(target);
             },
+            ease: "none",
           },
           `+= ${(100 / sections) * 0.5}%`
         );
@@ -140,7 +159,7 @@ export default function SolarSystemJourney({
 
   return (
     <div id="projects-story-container" className="projects-story-container">
-      {/* Journey markers will be added in the page content */}
+      {/* Journey markers will be rendered in the page */}
     </div>
   );
 }
