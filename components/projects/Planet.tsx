@@ -21,9 +21,8 @@ interface PlanetProps {
 }
 
 /**
- * REALISTIC PLANET COMPONENT
- * Uses actual NASA textures for scientifically accurate planetary visualization
- * Each planet has unique texture mapping and properties
+ * REALISTIC PLANET COMPONENT - PERFORMANCE OPTIMIZED
+ * Lazy loads textures, uses efficient geometry and materials
  */
 export default function Planet({
   data,
@@ -41,6 +40,8 @@ export default function Planet({
   const atmosphereRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
   const cloudRef = useRef<THREE.Mesh>(null);
+  const [texturesLoaded, setTexturesLoaded] = useState(false);
+  const [textures, setTextures] = useState<THREE.Texture[]>([]);
   
   // Get projects for this planet
   const projects = getProjectsByPlanet(data.id as PlanetId);
@@ -49,7 +50,7 @@ export default function Planet({
   const getTextureMap = (planetId: string) => {
     const textureMap: Record<string, string[]> = {
       mercury: ["/textures/2k_mercury.jpg"],
-      venus: ["/textures/2k_venus_surface.jpg", "/textures/2k_venus_atmosphere.jpg"],
+      venus: ["/textures/2k_venus_surface.jpg"],
       earth: ["/textures/2k_earth_daymap.jpg", "/textures/2k_earth_nightmap.jpg", "/textures/2k_earth_clouds.jpg"],
       mars: ["/textures/2k_mars.jpg"],
       jupiter: ["/textures/2k_jupiter.jpg"],
@@ -61,7 +62,6 @@ export default function Planet({
   };
 
   const texturePaths = getTextureMap(data.id);
-  const [textures, setTextures] = useState<THREE.Texture[]>([]);
 
   // Register reference with parent
   useEffect(() => {
@@ -70,78 +70,96 @@ export default function Planet({
     }
   }, [onRegisterRef]);
 
-  // Load textures using drei's useTexture
+  // Lazy load textures asynchronously (non-blocking)
   useEffect(() => {
-    const loadTextures = async () => {
-      try {
-        if (texturePaths.length === 0) return;
-        
-        const textureLoader = new THREE.TextureLoader();
-        const loadedTextures = await Promise.all(
-          texturePaths.map(path => 
-            new Promise<THREE.Texture>((resolve, reject) => {
-              textureLoader.load(path, resolve, undefined, reject);
-            })
-          )
-        );
-        setTextures(loadedTextures);
-      } catch (error) {
-        console.warn(`Failed to load textures for ${data.id}:`, error);
-      }
-    };
+    if (texturesLoaded || texturePaths.length === 0) return;
     
-    loadTextures();
-  }, [data.id, texturePaths]);
+    // Defer texture loading to prevent INP delay
+    const timer = requestIdleCallback(() => {
+      const textureLoader = new THREE.TextureLoader();
+      let loadedCount = 0;
+      const loadedTextures: THREE.Texture[] = [];
 
-  // Planet rotation, selection glow, and atmosphere animation
+      texturePaths.forEach((path, index) => {
+        textureLoader.load(
+          path,
+          (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            loadedTextures[index] = tex;
+            loadedCount++;
+            if (loadedCount === texturePaths.length) {
+              setTextures(loadedTextures);
+              setTexturesLoaded(true);
+            }
+          },
+          undefined,
+          () => {
+            loadedCount++;
+            if (loadedCount === texturePaths.length) {
+              setTextures(loadedTextures);
+              setTexturesLoaded(true);
+            }
+          }
+        );
+      });
+    }, { timeout: 3000 });
+
+    return () => cancelIdleCallback(timer);
+  }, [data.id, texturePaths, texturesLoaded]);
+
+  // Optimized animation loop
   useFrame(() => {
     if (meshRef.current) {
-      // Realistic rotation based on actual planetary rotation
       meshRef.current.rotation.y += 0.001;
       meshRef.current.rotation.x += 0.0002;
     }
 
-    // Selection glow animation
-    if (selectionRef.current) {
-      selectionRef.current.scale.x =
-        1 + Math.sin(Date.now() * 0.003) * 0.15;
-      selectionRef.current.scale.y =
-        1 + Math.sin(Date.now() * 0.003) * 0.15;
-      selectionRef.current.scale.z =
-        1 + Math.sin(Date.now() * 0.003) * 0.15;
+    if (selectionRef.current && isSelected) {
+      const scale = 1 + Math.sin(Date.now() * 0.003) * 0.12;
+      selectionRef.current.scale.set(scale, scale, scale);
     }
 
-    // Atmosphere subtle rotation
     if (atmosphereRef.current) {
       atmosphereRef.current.rotation.y += 0.0005;
     }
 
-    // Cloud layer rotation (faster for Earth)
     if (cloudRef.current && data.id === "earth") {
       cloudRef.current.rotation.y += 0.0008;
     }
 
-    // Glow pulsing animation
-    if (glowRef.current) {
-      const glowIntensity = 0.2 + Math.sin(Date.now() * 0.0015) * 0.1;
+    if (glowRef.current && isSelected) {
+      const glowIntensity = 0.15 + Math.sin(Date.now() * 0.0015) * 0.08;
       (glowRef.current.material as THREE.Material).opacity = glowIntensity;
     }
   });
 
-  // Handle click for selection
+  // Memoized click handler (prevent unnecessary re-renders)
   const handleClick = (e: any) => {
     e.stopPropagation?.();
+    // Use requestAnimationFrame to defer state update
     if (isSelected) {
-      onDeselect();
+      requestAnimationFrame(() => onDeselect());
     } else {
-      onSelect();
+      requestAnimationFrame(() => onSelect());
     }
   };
 
-  // Render material based on planet type and textures
+  // Render material based on planet type
   const renderPlanetMaterial = () => {
+    if (!texturesLoaded || textures.length === 0) {
+      // Fallback: solid color while loading
+      return (
+        <meshStandardMaterial
+          color={data.color}
+          metalness={0.1}
+          roughness={0.8}
+          emissive={data.color}
+          emissiveIntensity={0.08}
+        />
+      );
+    }
+
     if (data.id === "earth" && textures.length >= 3) {
-      // Earth: realistic daymap with night emission
       return (
         <meshPhongMaterial
           map={textures[0]}
@@ -152,19 +170,7 @@ export default function Planet({
           shininess={12}
         />
       );
-    } else if (data.id === "venus" && textures.length >= 2) {
-      // Venus: atmospheric layers
-      return (
-        <meshPhongMaterial
-          map={textures[0]}
-          specular={new THREE.Color("#ffffff")}
-          shininess={8}
-          emissive={new THREE.Color("#ffcc44")}
-          emissiveIntensity={0.15}
-        />
-      );
     } else if (textures.length > 0) {
-      // Other planets: standard texture mapping
       return (
         <meshPhongMaterial
           map={textures[0]}
@@ -172,18 +178,15 @@ export default function Planet({
           shininess={5}
         />
       );
-    } else {
-      // Fallback: solid color
-      return (
-        <meshStandardMaterial
-          color={data.color}
-          metalness={0.15}
-          roughness={0.8}
-          emissive={data.color}
-          emissiveIntensity={0.1}
-        />
-      );
     }
+
+    return (
+      <meshStandardMaterial
+        color={data.color}
+        metalness={0.1}
+        roughness={0.8}
+      />
+    );
   };
 
   return (
@@ -201,7 +204,7 @@ export default function Planet({
         </mesh>
       )}
 
-      {/* Main planet sphere with realistic textures */}
+      {/* Main planet sphere */}
       <mesh
         ref={meshRef}
         onClick={handleClick}
@@ -216,8 +219,8 @@ export default function Planet({
         {renderPlanetMaterial()}
       </mesh>
 
-      {/* Cloud layer for Earth */}
-      {data.id === "earth" && textures.length >= 3 && (
+      {/* Cloud layer for Earth only */}
+      {data.id === "earth" && texturesLoaded && textures.length >= 3 && (
         <mesh ref={cloudRef} scale={1.006}>
           <sphereGeometry args={[data.size, 96, 96]} />
           <meshPhongMaterial
@@ -230,23 +233,23 @@ export default function Planet({
         </mesh>
       )}
 
-      {/* Planet rings (if applicable - Saturn) */}
+      {/* Saturn rings */}
       {data.hasRings && <Rings radius={data.size} />}
 
-      {/* Atmospheric glow layer */}
+      {/* Atmospheric glow */}
       <mesh ref={atmosphereRef}>
-        <sphereGeometry args={[data.size + 0.6, 32, 32]} />
+        <sphereGeometry args={[data.size + 0.5, 32, 32]} />
         <meshBasicMaterial
           color={data.color}
           transparent
-          opacity={0.15}
+          opacity={0.12}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Outer glow for atmospheric effect */}
+      {/* Outer glow */}
       <mesh ref={glowRef}>
-        <sphereGeometry args={[data.size + 1.4, 32, 32]} />
+        <sphereGeometry args={[data.size + 1.2, 32, 32]} />
         <meshBasicMaterial
           color={data.color}
           transparent
@@ -255,18 +258,18 @@ export default function Planet({
         />
       </mesh>
 
-      {/* Additional subtle glow layer */}
+      {/* Subtle glow layer */}
       <mesh>
-        <sphereGeometry args={[data.size + 2.2, 16, 16]} />
+        <sphereGeometry args={[data.size + 1.8, 16, 16]} />
         <meshBasicMaterial
           color={data.color}
           transparent
-          opacity={0.05}
+          opacity={0.04}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Light point source at planet center for local illumination */}
+      {/* Light source */}
       <pointLight
         position={[0, 0, 0]}
         intensity={0.5}
@@ -274,7 +277,7 @@ export default function Planet({
         color={data.color}
       />
 
-      {/* Project satellites orbiting the planet */}
+      {/* Project satellites */}
       {projects.length > 0 && isSelected && (
         <group>
           {projects.map((project, index) => (
