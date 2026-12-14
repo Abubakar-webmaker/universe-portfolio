@@ -84,12 +84,18 @@ export default function SolarSystemScene({
   selectedProject?: string | null;
 }) {
   const [dpr, setDpr] = useState(1);
-  const controllerRef = useRef<CameraController | null>(null);
 
   useEffect(() => {
-    // Responsive pixel ratio
+    // Responsive pixel ratio - reduce on lower-end devices
     const handleResize = () => {
-      const pixelRatio = Math.min(window.devicePixelRatio, 2);
+      const devicePixelRatio = window.devicePixelRatio;
+      const isMobile = window.innerWidth < 768;
+      const isLowPower = navigator.deviceMemory ? navigator.deviceMemory <= 4 : false;
+      
+      let pixelRatio = Math.min(devicePixelRatio, 1.5);
+      if (isMobile || isLowPower) {
+        pixelRatio = Math.min(devicePixelRatio, 1);
+      }
       setDpr(pixelRatio);
     };
 
@@ -98,18 +104,13 @@ export default function SolarSystemScene({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const handleCameraReady = useCallback((controller: CameraController) => {
-    controllerRef.current = controller;
-    onCameraUpdate?.(controller);
-  }, [onCameraUpdate]);
-
   return (
     <div className="solar-system-canvas">
       <Canvas
         dpr={dpr}
         camera={{
-          position: [0, 150, 200],
-          fov: 50,
+          position: [0, 180, 420],
+          fov: 42,
           near: 0.1,
           far: 100000,
         }}
@@ -119,11 +120,14 @@ export default function SolarSystemScene({
           alpha: false,
           stencil: false,
           depth: true,
+          logarithmicDepthBuffer: false,
+          precision: "mediump",
         }}
+        performance={{ min: 0.5, max: 1 }}
         style={{ pointerEvents: "auto" }}
       >
         {/* Camera Controller */}
-        <CameraManager onCameraReady={handleCameraReady} />
+        <CameraManager onCameraReady={onCameraUpdate} />
 
         {/* Lighting system */}
         <Lighting />
@@ -131,7 +135,7 @@ export default function SolarSystemScene({
         {/* Solar System */}
         <Suspense fallback={null}>
           <SolarSystem
-            onCameraRequest={handleCameraReady}
+            onCameraRequest={onCameraUpdate}
             onProjectSelect={onProjectSelect}
             onProjectDeselect={onProjectDeselect}
             selectedProject={selectedProject}
