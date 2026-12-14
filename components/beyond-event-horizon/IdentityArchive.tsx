@@ -8,6 +8,7 @@ import { resumePDF, resumeData } from "@/data/beyond-event-horizon";
 interface IdentityArchiveProps {
   isActive: boolean;
   opacity: number;
+  onOpenResume?: () => void;
 }
 
 /**
@@ -36,60 +37,29 @@ function TesseractGeometry() {
     );
 
     // Edges of tesseract
-    const edges = [
+    const edges: [number, number][] = [
       // Inner cube
-      [0, 1],
-      [1, 2],
-      [2, 3],
-      [3, 0],
-      [4, 5],
-      [5, 6],
-      [6, 7],
-      [7, 4],
-      [0, 4],
-      [1, 5],
-      [2, 6],
-      [3, 7],
+      [0, 1], [1, 2], [2, 3], [3, 0],
+      [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7],
       // Outer connections (4th dimension)
-      [0, 8],
-      [1, 9],
-      [2, 10],
-      [3, 11],
-      [4, 12],
-      [5, 13],
-      [6, 14],
-      [7, 15],
+      [0, 8], [1, 9], [2, 10], [3, 11],
+      [4, 12], [5, 13], [6, 14], [7, 15],
       // Outer cube
-      [8, 9],
-      [9, 10],
-      [10, 11],
-      [11, 8],
-      [12, 13],
-      [13, 14],
-      [14, 15],
-      [15, 12],
-      [8, 12],
-      [9, 13],
-      [10, 14],
-      [11, 15],
+      [8, 9], [9, 10], [10, 11], [11, 8],
+      [12, 13], [13, 14], [14, 15], [15, 12],
+      [8, 12], [9, 13], [10, 14], [11, 15],
     ];
 
-    const positions = new Float32Array(vertices.length * 3);
-    vertices.forEach((v, i) => {
-      positions[i * 3] = v.x;
-      positions[i * 3 + 1] = v.y;
-      positions[i * 3 + 2] = v.z;
-    });
-
-    const lines = [];
+    const lines: THREE.Vector3[] = [];
     edges.forEach(([a, b]) => {
-      lines.push(...vertices[a].toArray());
-      lines.push(...vertices[b].toArray());
+      lines.push(vertices[a]);
+      lines.push(vertices[b]);
     });
 
-    const linePositions = new Float32Array(lines);
+    const lineGeom = new THREE.BufferGeometry().setFromPoints(lines);
 
-    return { vertices, linePositions };
+    return { vertices, lineGeometry: lineGeom };
   }, []);
 }
 
@@ -126,10 +96,11 @@ function TesseractVertex({
 export function IdentityArchive({
   isActive,
   opacity,
+   onOpenResume,
 }: IdentityArchiveProps) {
   const groupRef = useRef<THREE.Group>(null);
   const lineRef = useRef<THREE.LineSegments>(null);
-  const { vertices, linePositions } = TesseractGeometry();
+  const { vertices, lineGeometry } = TesseractGeometry();
 
   useFrame(({ clock }) => {
     if (groupRef.current) {
@@ -155,15 +126,7 @@ export function IdentityArchive({
   return (
     <group ref={groupRef} position={[0, 0, 0]}>
       {/* Tesseract edges */}
-      <lineSegments ref={lineRef} position={[0, 0, 0]}>
-        <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            count={linePositions.length / 3}
-            array={linePositions}
-            itemSize={3}
-          />
-        </bufferGeometry>
+      <lineSegments ref={lineRef} geometry={lineGeometry} position={[0, 0, 0]}>
         <lineBasicMaterial
           color="#a9c9ff"
           transparent
@@ -182,7 +145,11 @@ export function IdentityArchive({
       ))}
 
       {/* Central info sphere */}
-      <mesh position={[0, 0, 0]} scale={[0.5, 0.5, 0.5]}>
+      <mesh
+  position={[0, 0, 0]}
+  scale={[0.5, 0.5, 0.5]}
+  onClick={onOpenResume}
+>
         <sphereGeometry args={[1, 16, 16]} />
         <meshBasicMaterial
           color="#a9c9ff"
