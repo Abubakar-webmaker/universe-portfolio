@@ -7,7 +7,8 @@ import { blogArticles, articleCategories } from "@/data/beyond-event-horizon";
 
 interface KnowledgePlaneProps {
   isActive: boolean;
-  opacity: number;
+   opacity: number;
+   onSelectArticle?: (index: number) => void;
 }
 
 function ArticleSignal({
@@ -35,9 +36,8 @@ function ArticleSignal({
         0.1
       );
 
-      glowRef.current.material.opacity = isSelected ? 0.8 : 0.3;
-      glowRef.current.material.emissiveIntensity =
-        Math.sin(clock.getElapsedTime() * 2 + index) * 0.5 + 1;
+      const material = glowRef.current.material as THREE.MeshBasicMaterial;
+      material.opacity = isSelected ? 0.8 : 0.3;
     }
   });
 
@@ -70,8 +70,6 @@ function ArticleSignal({
         <meshBasicMaterial
           color="#69caff"
           transparent
-          emissive="#69caff"
-          emissiveIntensity={0.3}
           opacity={0.3}
         />
       </mesh>
@@ -83,30 +81,38 @@ function ArticleSignal({
  * 2D Plane representing the Knowledge Signals dimension
  * Displays blog articles as signals on a coordinate plane
  */
-export function KnowledgePlane({ isActive, opacity }: KnowledgePlaneProps) {
+export function KnowledgePlane({ isActive, opacity, onSelectArticle, }: KnowledgePlaneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const planeRef = useRef<THREE.Mesh>(null);
   const [selectedArticle, setSelectedArticle] = useState<number | null>(null);
 
-  const displayArticles = useMemo(() => {
-    // For now, show placeholder signals even if no articles exist
-    if (blogArticles.length === 0) {
-      return Array.from({ length: 4 }).map((_, i) => ({
-        id: `placeholder-${i}`,
-        title: `Article Incoming #${i + 1}`,
-        category: "experience",
-        x: (i % 2) * 4 - 2,
-        y: Math.floor(i / 2) * 3 - 1.5,
-      }));
-    }
+const displayArticles = useMemo(() => {
+  return blogArticles.map((article, i) => ({
+    id: article.id,
+    title: article.title,
+    category: article.category,
+    x: (i % 3) * 3 - 3,
+    y: Math.floor(i / 3) * 2 - 2,
+  }));
+}, []);
 
-    return blogArticles.map((article, i) => ({
-      id: article.id,
-      title: article.title,
-      category: article.category,
-      x: (i % 3) * 3 - 3,
-      y: Math.floor(i / 3) * 2 - 2,
-    }));
+  // Create grid geometry once
+  const gridGeometry = useMemo(() => {
+    const lines: THREE.Vector3[] = [];
+    
+    // Horizontal lines
+    for (let i = 0; i < 5; i++) {
+      lines.push(new THREE.Vector3(-6, (i - 2) * 2, 0));
+      lines.push(new THREE.Vector3(6, (i - 2) * 2, 0));
+    }
+    
+    // Vertical lines
+    for (let i = 0; i < 7; i++) {
+      lines.push(new THREE.Vector3((i - 3) * 2, -4, 0));
+      lines.push(new THREE.Vector3((i - 3) * 2, 4, 0));
+    }
+    
+    return new THREE.BufferGeometry().setFromPoints(lines);
   }, []);
 
   useFrame(({ clock }) => {
@@ -117,7 +123,8 @@ export function KnowledgePlane({ isActive, opacity }: KnowledgePlaneProps) {
     }
 
     if (planeRef.current) {
-      planeRef.current.material.opacity = opacity * 0.1;
+      const material = planeRef.current.material as THREE.MeshStandardMaterial;
+      material.opacity = opacity * 0.1;
     }
   });
 
@@ -138,45 +145,14 @@ export function KnowledgePlane({ isActive, opacity }: KnowledgePlaneProps) {
       </mesh>
 
       {/* Grid lines */}
-      <group>
-        {Array.from({ length: 5 }).map((_, i) => (
-          <lineSegments key={`h-${i}`} position={[0, (i - 2) * 2, 0.1]}>
-            <bufferGeometry>
-              <bufferAttribute
-                attach="attributes-position"
-                count={2}
-                array={new Float32Array([-6, 0, 0, 6, 0, 0])}
-                itemSize={3}
-              />
-            </bufferGeometry>
-            <lineBasicMaterial
-              color="#69caff"
-              transparent
-              opacity={0.1}
-              linewidth={1}
-            />
-          </lineSegments>
-        ))}
-
-        {Array.from({ length: 7 }).map((_, i) => (
-          <lineSegments key={`v-${i}`} position={[(i - 3) * 2, 0, 0.1]}>
-            <bufferGeometry>
-              <bufferAttribute
-                attach="attributes-position"
-                count={2}
-                array={new Float32Array([0, -4, 0, 0, 4, 0])}
-                itemSize={3}
-              />
-            </bufferGeometry>
-            <lineBasicMaterial
-              color="#69caff"
-              transparent
-              opacity={0.1}
-              linewidth={1}
-            />
-          </lineSegments>
-        ))}
-      </group>
+      <lineSegments geometry={gridGeometry} position={[0, 0, 0.1]}>
+        <lineBasicMaterial
+          color="#69caff"
+          transparent
+          opacity={0.1}
+          linewidth={1}
+        />
+      </lineSegments>
 
       {/* Article signals */}
       {displayArticles.map((article, i) => (
@@ -187,7 +163,10 @@ export function KnowledgePlane({ isActive, opacity }: KnowledgePlaneProps) {
           category={article.category}
           index={i}
           isSelected={selectedArticle === i}
-          onClick={() => setSelectedArticle(i)}
+          onClick={() => {
+  setSelectedArticle(i);
+  onSelectArticle?.(i);
+}}
         />
       ))}
     </group>
@@ -300,13 +279,24 @@ export function ArticleViewer({
  */
 export function EmptyArticleState() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-      <div className="text-center">
-        <div className="text-cyan-400/50 text-sm font-mono mb-2">
-          // Knowledge Signals
+    <div className="fixed bottom-8 right-8 z-40 pointer-events-none">
+      <div className="w-64 rounded-md border border-cyan-500/40 bg-[#06121b]/90 p-4 shadow-lg shadow-cyan-950/30 backdrop-blur-md">
+        <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-cyan-400">
+          KNOWLEDGE ARCHIVE / 02
         </div>
-        <div className="text-cyan-400/30 text-xs">
-          Blog articles coming soon...
+
+        <div className="mb-1 text-sm font-mono text-white">
+          NO PUBLISHED ARTICLES
+        </div>
+
+        <p className="text-xs leading-relaxed text-slate-400">
+          Technical articles and engineering discoveries will appear here when published.
+        </p>
+
+        <div className="mt-3 h-px w-full bg-cyan-500/20" />
+
+        <div className="mt-2 font-mono text-[9px] tracking-wider text-cyan-500/70">
+          ARCHIVE STATUS: STANDBY
         </div>
       </div>
     </div>
