@@ -8,6 +8,7 @@ import { contactDestinations } from "@/data/beyond-event-horizon";
 interface CommunicationBeaconProps {
   isActive: boolean;
   opacity: number;
+  onSelectDestination?: (index: number) => void;
 }
 
 function CommunicationNode({
@@ -36,7 +37,8 @@ function CommunicationNode({
         0.1
       );
 
-      glowRef.current.material.opacity = isSelected ? 1 : 0.4;
+      const material = glowRef.current.material as THREE.MeshBasicMaterial;
+      material.opacity = isSelected ? 1 : 0.4;
       glowRef.current.rotation.z += 0.02;
     }
   });
@@ -103,6 +105,7 @@ function CommunicationNode({
 export function CommunicationBeacon({
   isActive,
   opacity,
+  onSelectDestination,
 }: CommunicationBeaconProps) {
   const groupRef = useRef<THREE.Group>(null);
   const [selectedDestination, setSelectedDestination] = useState<number | null>(
@@ -180,7 +183,10 @@ export function CommunicationBeacon({
           type={contactDestinations[i].type}
           index={i}
           isSelected={selectedDestination === i}
-          onClick={() => setSelectedDestination(i)}
+          onClick={() => {
+  setSelectedDestination(i);
+  onSelectDestination?.(i);
+}}
         />
       ))}
 
