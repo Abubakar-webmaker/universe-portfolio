@@ -23,7 +23,7 @@ export function StarField({
 }: StarFieldProps) {
   const pointsRef = useRef<THREE.Points>(null);
 
-  const { positions, material } = useMemo(() => {
+  const { positions, geometry, material } = useMemo(() => {
     // Generate star positions
     const positions = new Float32Array(count * 3);
 
@@ -37,6 +37,10 @@ export function StarField({
       positions[i * 3 + 2] = Math.cos(phi) * r;
     }
 
+    // Create geometry
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
     // Create shader material for lensing effect
     const mat = new THREE.ShaderMaterial({
       uniforms: {
@@ -49,7 +53,7 @@ export function StarField({
       blending: THREE.AdditiveBlending,
     });
 
-    return { positions, material: mat };
+    return { positions, geometry: geo, material: mat };
   }, [count, radius, lensIntensity]);
 
   useFrame(({ clock }) => {
@@ -60,16 +64,7 @@ export function StarField({
   });
 
   return (
-    <points ref={pointsRef} material={material}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          count={count}
-          array={positions}
-          itemSize={3}
-        />
-      </bufferGeometry>
-    </points>
+    <points ref={pointsRef} geometry={geometry} material={material} />
   );
 }
 
