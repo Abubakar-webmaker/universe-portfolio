@@ -283,7 +283,7 @@ export const photonRingFragmentShader = `
 
     gl_FragColor = vec4(
       color * pulse * uPower,
-      0.72
+      0.24
     );
   }
 `;
@@ -370,5 +370,108 @@ export const lensedStarFragmentShader = `
       vec3(vBrightness),
       alpha
     );
+  }
+`;
+
+
+export const lensedDiskVertexShader = `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+
+    gl_Position =
+      projectionMatrix *
+      modelViewMatrix *
+      vec4(position, 1.0);
+  }
+`;
+
+export const lensedDiskFragmentShader = `
+  uniform float uTime;
+  uniform float uPower;
+
+  varying vec2 vUv;
+
+  float hash21(vec2 p) {
+    return fract(
+      sin(dot(p, vec2(127.1, 311.7))) *
+      43758.5453123
+    );
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+
+    f = f * f * (3.0 - 2.0 * f);
+
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+
+    return mix(
+      mix(a, b, f.x),
+      mix(c, d, f.x),
+      f.y
+    );
+  }
+
+  float fbm(vec2 p) {
+    float value = 0.0;
+    float amplitude = 0.5;
+
+    for (int i = 0; i < 4; i++) {
+      value += noise(p) * amplitude;
+      p *= 2.0;
+      amplitude *= 0.5;
+    }
+
+    return value;
+  }
+
+  void main() {
+    float hotCore =
+      1.0 - abs(vUv.y - 0.5) * 2.0;
+
+    float turbulence = fbm(vec2(
+      vUv.x * 19.0 - uTime * 0.32,
+      vUv.y * 5.0 + uTime * 0.12
+    ));
+
+    float edgeFade =
+      smoothstep(0.0, 0.13, vUv.y) *
+      (1.0 - smoothstep(0.87, 1.0, vUv.y));
+
+    float endFade =
+      smoothstep(0.0, 0.07, vUv.x) *
+      (1.0 - smoothstep(0.93, 1.0, vUv.x));
+
+    vec3 color = mix(
+      vec3(0.55, 0.035, 0.008),
+      vec3(1.0, 0.26, 0.045),
+      smoothstep(0.12, 0.72, hotCore)
+    );
+
+    color = mix(
+      color,
+      vec3(1.0, 0.84, 0.62),
+      smoothstep(0.72, 0.98, hotCore)
+    );
+
+    color *= 0.62 + turbulence * 0.72;
+
+    color +=
+      vec3(0.15, 0.045, 0.01) *
+      smoothstep(0.48, 0.8, turbulence);
+
+    float alpha =
+      edgeFade *
+      endFade *
+      (0.42 + hotCore * 0.38 + turbulence * 0.20) *
+      uPower;
+
+    gl_FragColor = vec4(color, alpha);
   }
 `;
