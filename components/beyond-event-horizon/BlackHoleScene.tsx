@@ -1,85 +1,73 @@
 
 "use client";
 
-import { useEffect } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
-import { Preload } from "@react-three/drei";
+import { useCallback, useEffect, useState } from "react";
+import { Canvas } from "@react-three/fiber";
 
-import * as THREE from "three";
-
-import { BlackHoleCore } from "./BlackHoleCore";
-import { LensedStarfield } from "./StarField";
+import { RaymarchedBlackHole } from "./RaymarchedBlackHole";
 
 interface BlackHoleSceneProps {
   onSceneReady?: () => void;
 }
 
-function SceneContent({
-  onSceneReady,
-}: BlackHoleSceneProps) {
-  const { scene } = useThree();
-
-  useEffect(() => {
-    scene.background = new THREE.Color("#020306");
-    scene.fog = null;
-
-    const frame = requestAnimationFrame(() => {
-      onSceneReady?.();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [scene, onSceneReady]);
-
-  return (
-    <>
-      {/* Subtle space illumination */}
-      <ambientLight intensity={0.18} />
-
-      <pointLight
-        color="#ff8b45"
-        intensity={1.5}
-        distance={35}
-        position={[4, 5, 5]}
-      />
-
-      <pointLight
-        color="#547dff"
-        intensity={0.3}
-        distance={30}
-        position={[-5, -3, 4]}
-      />
-
-      {/* Deep space starfield */}
-      <LensedStarfield
-        count={1600}
-        radius={90}
-        lensIntensity={1.2}
-      />
-
-      {/* One central black hole */}
-      <BlackHoleCore
-        time={0}
-        power={1}
-        lensIntensity={1.2}
-      />
-
-      <Preload all />
-    </>
-  );
-}
-
 export function BlackHoleScene({
   onSceneReady,
 }: BlackHoleSceneProps) {
+  const [hasWebGL, setHasWebGL] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const canvas = document.createElement("canvas");
+
+    const context =
+      canvas.getContext("webgl2") ??
+      canvas.getContext("webgl");
+
+    setHasWebGL(Boolean(context));
+
+    return () => {
+      canvas.width = 0;
+      canvas.height = 0;
+    };
+  }, []);
+
+  const handleReady = useCallback(() => {
+    onSceneReady?.();
+  }, [onSceneReady]);
+
+  if (hasWebGL === null) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-[#020306]">
+        <span className="font-mono text-xs tracking-[0.3em] text-white/40">
+          INITIALIZING BLACK HOLE
+        </span>
+      </div>
+    );
+  }
+
+  if (!hasWebGL) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-black px-6 text-center">
+        <div>
+          <p className="mb-2 text-lg text-white">
+            WebGL Not Available
+          </p>
+          <p className="text-sm text-white/50">
+            This device cannot render the interactive 3D experience.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Canvas
       camera={{
-        position: [0, 1.1, 10],
-        fov: 45,
+        position: [0, 0, 0],
+        fov: 90,
         near: 0.1,
-        far: 300,
+        far: 20,
       }}
-      dpr={[1, 1.6]}
+      dpr={[1, 1.5]}
       gl={{
         antialias: true,
         alpha: false,
@@ -87,7 +75,7 @@ export function BlackHoleScene({
       }}
       className="h-full w-full"
     >
-      <SceneContent onSceneReady={onSceneReady} />
+      <RaymarchedBlackHole onReady={handleReady} />
     </Canvas>
   );
 }
